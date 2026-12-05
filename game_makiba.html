@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>まきばの かりとり めいじん</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.9));
+  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#e1f5fe,#f1f8e9)}
+.sky{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*.4) calc(var(--u)*1.6);border-radius:calc(var(--u)*2);
+  background:#fff;border:3px solid #90caf9;font-weight:900;font-size:max(calc(var(--u)*2.1),12px);transition:background .5s}
+.sky.rain{background:#cfd8dc}
+.sky .fc{display:flex;gap:.25em;margin-left:auto;align-items:center}
+.sky .fc span{font-size:1.4em}
+.fields{flex:1 1 0;min-height:0;display:grid;gap:max(8px,calc(var(--u)*.9));grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.f4{--cols:2;--rows:2}.f6{--cols:3;--rows:2}.f8{--cols:4;--rows:2}
+@media (max-aspect-ratio:1/1){.f6{--cols:2;--rows:3}.f8{--cols:2;--rows:4}}
+.fld{position:relative;min-width:0;min-height:0;border-radius:calc(var(--u)*2);border:4px solid #9ccc65;overflow:hidden;cursor:pointer;
+  background:linear-gradient(#e3f2fd 0 52%,#c5e1a5 52% 80%,#a1887f 80%)}
+.fld.win{border-color:#ff6f00;box-shadow:0 0 0 4px rgba(255,111,0,.35)}
+.fld .art{position:absolute;inset:16% 3% 22% 3%}
+.fld .art svg{width:100%;height:100%;display:block}
+.fld .lab{position:absolute;left:.4em;top:.3em;right:.4em;display:flex;justify-content:space-between;gap:.3em;font-weight:900;font-size:max(calc(var(--u)*1.75),10px)}
+.fld .lab b{background:#fff;border-radius:99px;padding:0 .6em;white-space:nowrap}
+.fld .st{position:absolute;left:4%;right:4%;bottom:3%;background:rgba(255,255,255,.92);border-radius:calc(var(--u)*1);padding:.1em .5em .25em;
+  font-weight:900;font-size:max(calc(var(--u)*1.75),10px);text-align:center;line-height:1.6}
+.fld .gb{position:relative;height:max(calc(var(--u)*1.2),7px);border-radius:99px;background:#e0e0e0;overflow:hidden;margin-top:.15em}
+.fld .gb .z{position:absolute;top:0;bottom:0;background:rgba(255,152,0,.55)}
+.fld .gb .nd{position:absolute;top:0;bottom:0;width:4px;background:#212121;margin-left:-2px}
+.fld.rainy::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(30,136,229,.45) 9px 11px);animation:rn .4s linear infinite;pointer-events:none}
+@keyframes rn{to{background-position:0 22px}}
+.float{position:absolute;left:0;right:0;top:35%;text-align:center;z-index:3;pointer-events:none;font-weight:900;
+  font-size:max(calc(var(--u)*3),15px);color:#2e7d32;text-shadow:0 0 4px #fff,0 0 4px #fff;animation:fl 1.1s ease-out forwards}
+.float.ng{color:#c62828}
+@keyframes fl{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+.msg{flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
+  font-weight:900;font-size:max(calc(var(--u)*2.05),12px);line-height:1.7}
+.msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+const LV = {
+  easy:   { n: 4, corn: 0, rain: false, grow: 13, dry: 6,   unit: 30, hint: true },
+  normal: { n: 6, corn: 0, rain: true,  grow: 11, dry: 6,   unit: 30 },
+  hard:   { n: 6, corn: 2, rain: true,  grow: 9.5, dry: 5.5, unit: 30 },
+  super:  { n: 8, corn: 3, rain: true,  grow: 8.5, dry: 5,   unit: 30, tight: true }
+};
+/* 生育の 目もり（0〜100）。牧草は 出穂期、トウモロコシは 黄熟期が かりどき */
+const CROP = {
+  grass: { win: [58, 80], nm: { e: "ぼくそう", n: "{牧草|ぼくそう}", x: "イタリアンライグラス" },
+           st: [[0, "わかい", "{若|わか}い", "{栄養生長期|えいようせいちょうき}"], [58, "ほが でた！", "{穂|ほ}が {出|で}た！", "{出穂期|しゅっすいき}（{刈|か}り{取|と}り{適期|てっき}）"], [80, "かたく なった", "かたく なった", "{開花期|かいかき}以降（{硬化|こうか}）"], [100, "たおれた…", "{倒|たお}れた…", "{倒伏|とうふく}"]] },
+  corn:  { win: [62, 82], nm: { e: "とうもろこし", n: "トウモロコシ", x: "{飼料用|しりょうよう}トウモロコシ" },
+           st: [[0, "そだち ちゅう", "{育|そだ}ち{中|ちゅう}", "{生育中|せいいくちゅう}"], [40, "みが ミルクみたい", "{実|み}が ミルク{状|じょう}", "{乳熟期|にゅうじゅくき}"], [62, "みが かたまってきた！", "{実|み}が {固|かた}まってきた！", "{黄熟期|おうじゅくき}（{収穫適期|しゅうかくてっき}）"], [82, "かれて きた", "{枯|か}れてきた", "{完熟期|かんじゅくき}（{乾|かわ}きすぎ）"], [100, "たおれた…", "{倒|たお}れた…", "{倒伏|とうふく}"]] }
+};
+const WET = [50, 60];      // ラップサイレージに ちょうど よい 水分（%）
+let G = null;
+const T3 = (e, n, x) => R_(G.exp ? x : G.kj ? n : e);
+
+function onStart(level) {
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, exp: LAB.expert, score: 0, good: 0, bad: 0, rolls: 0, fl: [], rain: 0, rainIn: lv.rain ? LAB.rand(10, 16) : 1e9 };
+  const el = LAB.el(`<div class="game"><div class="sky"><span class="wx">☀️ ${T3("はれ", "{晴|は}れ", "{晴|は}れ")}</span><span class="fc"></span></div>
+    <div class="fields f${lv.n}"></div><div class="msg"></div></div>`);
+  LAB.stage.append(el); G.el = el;
+  const box = el.querySelector(".fields");
+  for (let i = 0; i < lv.n; i++) {
+    const type = i < lv.corn ? "corn" : "grass";
+    const f = { i, type, g: LAB.rand(5, 45), mode: "grow", wet: 0, rained: false, d: LAB.el(`<div class="fld"><div class="art"></div><div class="lab"><b class="nm"></b></div><div class="st"></div></div>`) };
+    f.d.addEventListener("click", () => tap(f));
+    box.append(f.d); G.fl.push(f);
+  }
+  say(T3("ちょうどいい ときに はたけを タッチして かりとろう！", "ちょうど いい {時期|じき}に {畑|はたけ}を タッチして {刈|か}り{取|と}ろう！", "{適期|てっき}に {圃場|ほじょう}を タッチして {刈|か}り{取|と}り！"));
+  G.last = performance.now();
+  LAB.timer(70, null, end);
+  G.raf = requestAnimationFrame(loop);
+}
+function stageOf(f) { const st = CROP[f.type].st; let s = st[0]; for (const x of st) if (f.g >= x[0]) s = x; return s; }
+const inWin = f => { const w = CROP[f.type].win; return f.g >= w[0] && f.g < w[1]; };
+function grassSVG(g, type) {
+  if (type === "corn") {
+    const h = 20 + g * .9, ear = g > 30, col = g >= 82 ? "#c0a060" : g >= 62 ? "#9ccc65" : "#43a047", earC = g >= 62 ? "#fbc02d" : "#fff59d";
+    let s = "";
+    for (const x of [30, 70, 110, 150]) {
+      s += `<path d="M${x} 100 L${x} ${100 - h}" stroke="${col}" stroke-width="5"/>` +
+        `<path d="M${x} ${100 - h * .4}q-16-6 -22 -18M${x} ${100 - h * .6}q16-6 22 -18M${x} ${100 - h * .8}q-14-6 -18 -16" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"/>` +
+        (ear ? `<ellipse cx="${x + 6}" cy="${100 - h * .5}" rx="5" ry="11" fill="${earC}" stroke="#827717"/>` : "") +
+        (g > 45 ? `<path d="M${x} ${100 - h}l-6-10M${x} ${100 - h}l6-10M${x} ${100 - h}v-12" stroke="#a1887f" stroke-width="2"/>` : "");
+    }
+    return `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMax meet">${s}</svg>`;
+  }
+  const h = 12 + g * .75, col = g >= 80 ? "#9e9d24" : "#43a047", fallen = g >= 100;
+  let s = "";
+  for (let i = 0; i < 22; i++) {
+    const x = 6 + i * 8, hh = h * (.8 + ((i * 37) % 10) / 40), lean = fallen ? 40 : ((i % 3) - 1) * 5;
+    s += `<path d="M${x} 100 Q${x + lean / 2} ${100 - hh / 2} ${x + lean} ${100 - hh}" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    if (g >= 58 && !fallen && i % 2 === 0) s += `<ellipse cx="${x + lean}" cy="${100 - hh - 4}" rx="2.5" ry="6" fill="${g >= 80 ? "#c0ca33" : "#8bc34a"}"/>`;
+  }
+  return `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMax meet">${s}</svg>`;
+}
+function rowSVG(wet, rolled) {
+  if (rolled) return `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMax meet"><ellipse cx="90" cy="70" rx="30" ry="28" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><ellipse cx="90" cy="70" rx="14" ry="13" fill="#cfd8dc"/></svg>`;
+  const col = wet > 65 ? "#66bb6a" : wet > 45 ? "#9ccc65" : "#d4c34a";
+  let s = "";
+  for (let r = 0; r < 3; r++) s += `<path d="M10 ${78 + r * 8}q40 -10 80 0t80 0" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMax meet">${s}</svg>`;
+}
+function draw(f) {
+  const nmO = CROP[f.type].nm;
+  f.d.querySelector(".nm").innerHTML = T3(nmO.e, nmO.n, nmO.x);
+  const st = f.d.querySelector(".st"), art = f.d.querySelector(".art");
+  f.d.classList.toggle("win", G.lv.hint && f.mode === "grow" && inWin(f));
+  f.d.classList.toggle("rainy", G.rain > 0);
+  if (f.mode === "grow") {
+    const s = stageOf(f), w = CROP[f.type].win;
+    art.innerHTML = grassSVG(f.g, f.type);
+    st.innerHTML = `${T3(s[1], s[2], s[3])}<div class="gb"><span class="z" style="left:${w[0]}%;width:${w[1] - w[0]}%"></span><span class="nd" style="left:${Math.min(100, f.g)}%"></span></div>`;
+  } else if (f.mode === "dry") {
+    art.innerHTML = rowSVG(f.wet);
+    st.innerHTML = `${T3("ほして いる…", "{干|ほ}している…", "{予乾|よかん}{中|ちゅう}")} 💧${Math.round(f.wet)}%<div class="gb"><span class="z" style="left:${100 - WET[1]}%;width:${WET[1] - WET[0]}%"></span><span class="nd" style="left:${100 - f.wet}%"></span></div>`;
+  }
+}
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = t; m.className = "msg" + (cls ? " " + cls : ""); }
+function float(f, t, ng) { const x = LAB.el(`<div class="float${ng ? " ng" : ""}">${t}</div>`); f.d.append(x); setTimeout(() => x.remove(), 1100); }
+function loop(now) {
+  if (!G || G.over) return;
+  const dt = Math.min(.1, (now - G.last) / 1000); G.last = now;
+  // 天気（雨の 前に よほうが 出る）
+  G.rainIn -= dt;
+  const sky = G.el.querySelector(".sky"), fc = sky.querySelector(".fc");
+  if (G.rain > 0) {
+    G.rain -= dt;
+    if (G.rain <= 0) { G.rainIn = LAB.rand(G.lv.tight ? 11 : 14, G.lv.tight ? 17 : 22); sky.classList.remove("rain"); sky.querySelector(".wx").innerHTML = "☀️ " + T3("はれ", "{晴|は}れ", "{晴|は}れ"); }
+    fc.innerHTML = "";
+  } else if (G.rainIn <= 0) {
+    G.rain = LAB.rand(5, 7); sky.classList.add("rain"); sky.querySelector(".wx").innerHTML = "🌧️ " + T3("あめ！", "{雨|あめ}！", "{降雨|こうう}！");
+  } else if (G.rainIn < 8) {
+    fc.innerHTML = `${T3("あめが くるよ", "{雨|あめ}まで", "{降雨|こうう}まで")} <span>☂️</span> ${Math.ceil(G.rainIn)}${T3("びょう", "{秒|びょう}", "{秒|びょう}")}`;
+  } else fc.innerHTML = "";
+  for (const f of G.fl) {
+    if (f.mode === "grow") {
+      f.g += dt * 100 / G.lv.grow / (f.type === "corn" ? 1.15 : 1);
+      if (f.g >= 100) {
+        G.bad++; float(f, T3("たおれた…", "{倒|たお}れた…", "{倒伏|とうふく}…"), true); LAB.sfx("ng");
+        say(T3("かるのが おそくて たおれちゃった", "{刈|か}るのが {遅|おそ}くて {倒|たお}れちゃった", "{刈|か}り{遅|おく}れで {倒伏|とうふく}。{収量|しゅうりょう}も {品質|ひんしつ}も {下|さ}がる"), "ng");
+        f.g = 0;
+      }
+    } else if (f.mode === "dry") {
+      if (G.rain > 0) { f.wet = Math.min(85, f.wet + dt * 6); f.rained = true; }
+      else f.wet -= dt * (80 - 30) / G.lv.dry / 1.6;
+      if (f.wet <= 25) {
+        G.bad++; float(f, T3("かわきすぎ…", "{乾|かわ}きすぎ…", "{過乾燥|かかんそう}…"), true); LAB.sfx("ng");
+        say(T3("かわきすぎて はっぱが おちちゃった", "{乾|かわ}きすぎて {葉|は}が {落|お}ちちゃった", "{過乾燥|かかんそう}で {葉部|ようぶ}が {脱落|だつらく}、{栄養|えいよう}が {減|へ}った"), "ng");
+        f.mode = "grow"; f.g = 0;
+      }
+    }
+    draw(f);
+  }
+  G.raf = requestAnimationFrame(loop);
+}
+function tap(f) {
+  if (!G || G.over || f.mode === "busy") return;
+  LAB.sfx("tap");
+  if (f.mode === "grow") {
+    const w = CROP[f.type].win;
+    if (f.g < w[0]) { say(T3("まだ はやいよ。もう すこし まとう", "まだ {早|はや}いよ。もう{少|すこ}し {待|ま}とう", "まだ {早|はや}い。{収量|しゅうりょう}が {少|すく}ない"), "ng"); LAB.sfx("ng"); f.d.classList.add("shake"); setTimeout(() => f.d.classList.remove("shake"), 260); return; }
+    const late = f.g >= w[1];
+    if (f.type === "corn") {
+      // トウモロコシは 細断型ロールベーラで そのまま まとめて ラップ（ほさない）
+      const pts = late ? G.lv.unit : G.lv.unit * 3;
+      G.score += pts; LAB.setScore(G.score); G.rolls++; late ? G.bad++ : G.good++;
+      float(f, "🌽 +" + pts, late); LAB.sfx(late ? "ng" : "ok");
+      say(late ? T3("かれて しまって えいようが へったよ", "{枯|か}れてきて {栄養|えいよう}が {減|へ}ったよ", "{完熟期|かんじゅくき}は {乾|かわ}きすぎで {発酵|はっこう}しにくい") :
+        T3("ちょうど いい！ そのまま まとめて ラップ", "ちょうどいい！ {細|こま}かく {切|き}って まとめて ラップ", "{黄熟期|おうじゅくき}で {収穫|しゅうかく}、{細断型|さいだんがた}ロールベーラで ラップ！"), late ? "ng" : "ok");
+      busy(f, rowSVG(0, true));
+      return;
+    }
+    f.mode = "dry"; f.wet = 80; f.rained = false; f.late = late;
+    LAB.sfx(late ? "ng" : "ok");
+    say(late ? T3("かたく なってたよ。つぎは もっと はやく！ いまは ほそう", "かたく なってたよ。いまは {干|ほ}して {水分|すいぶん}を {減|へ}らそう", "{刈|か}り{遅|おく}れ（{栄養価|えいようか}{低下|ていか}）。{予乾|よかん}して {水分|すいぶん}を {下|さ}げよう") :
+      T3("かりとった！ ほして みずを へらそう", "{刈|か}り{取|と}った！ {干|ほ}して {水分|すいぶん}を {減|へ}らそう", "{出穂期|しゅっすいき}に {刈|か}り{取|と}り！ {予乾|よかん}{開始|かいし}"), late ? "ng" : "ok");
+    return;
+  }
+  if (f.mode === "dry") {
+    if (f.wet > WET[1] + (G.lv.tight ? 0 : 3)) { say(T3("まだ びしょびしょ。もう すこし ほそう", "まだ {水分|すいぶん}が {多|おお}い。もう{少|すこ}し {干|ほ}そう", "{高水分|こうすいぶん}すぎ。{発酵|はっこう}が わるくなる"), "ng"); LAB.sfx("ng"); return; }
+    let pts = G.lv.unit * 3, bad = false;
+    if (f.late) { pts -= G.lv.unit; bad = true; }
+    if (f.rained) { pts -= G.lv.unit; bad = true; }
+    if (f.wet < WET[0] - (G.lv.tight ? 0 : 3)) { pts -= G.lv.unit; bad = true; }
+    pts = Math.max(10, pts);
+    G.score += pts; LAB.setScore(G.score); G.rolls++; bad ? G.bad++ : G.good++;
+    float(f, "🎞️ +" + pts, bad); LAB.sfx(bad ? "tap" : "ok");
+    say(f.rained ? T3("あめに ぬれて しまったけど まとめた", "{雨|あめ}に ぬれたけど ロールに した", "{降雨|こうう}で {品質|ひんしつ}{低下|ていか}…{刈|か}り{取|と}りは {天気|てんき}を {見|み}て") :
+      bad ? T3("ちょっと かわきすぎ だったね", "ちょっと {乾|かわ}きすぎ だったね", "{低水分|ていすいぶん}で {密封|みっぷう}しにくい") :
+      T3("ばっちり！ まるめて ラップで つつんだ", "ばっちり！ ロールにして ラップで つつんだ", "{水分|すいぶん}50〜60%で ロールベール＆ラッピング！"), bad ? "ng" : "ok");
+    busy(f, rowSVG(0, true));
+  }
+}
+function busy(f, art) {
+  f.mode = "busy"; f.d.classList.remove("win");
+  f.d.querySelector(".art").innerHTML = art;
+  f.d.querySelector(".st").innerHTML = T3("つぎの くさが はえるよ", "つぎの {草|くさ}が {生|は}えるよ", "{再生|さいせい}{中|ちゅう}（{二番草|にばんぐさ}）");
+  setTimeout(() => { if (G && !G.over) { f.mode = "grow"; f.g = 0; draw(f); } }, 1500);
+}
+function end() {
+  if (!G || G.over) return; G.over = true; cancelAnimationFrame(G.raf);
+  const g = G;
+  const stars = g.good >= 6 && g.bad <= 1 ? 3 : g.good >= 4 ? 2 : g.good >= 1 ? 1 : 0;
+  const message = R_(stars === 3 ? (g.kj ? "{最高|さいこう}の えさが できた！ まきば{名人|めいじん}！" : "さいこうの えさ！ まきば めいじん！") : stars ? (g.kj ? "{牛|うし}が よろこぶ えさが できたよ" : "うしが よろこぶ えさが できたよ") : (g.kj ? "かりどきを よく {見|み}よう！" : "かりどきを よく みよう！"));
+  LAB.finish({ score: g.score, stars, message, detail: R_(g.kj ? `できた ロール：<b>${g.rolls}</b>こ（ばっちり ${g.good}）` : `できた ロール：<b>${g.rolls}</b>こ`) });
+}
+LAB.init({
+  id: "makiba", title: "まきばの かりとり めいじん", lab: "", icon: "🌾", color: "#558b2f",
+  how: ["{牛|うし}の えさに なる {草|くさ}を、<b>ちょうど いい {時期|じき}</b>（オレンジの {目|め}もり）に タッチして {刈|か}り{取|と}ろう",
+        "{刈|か}った {牧草|ぼくそう}は {干|ほ}して {水分|すいぶん}を {減|へ}らし、<b>オレンジの {目|め}もり</b>で もう{一度|いちど} タッチ → ロールに！",
+        "{雨|あめ}に ぬれると {品質|ひんしつ}が {下|さ}がるよ。{天気予報|てんきよほう}に {注意|ちゅうい}！"].map(R_),
+  tips: ["{牧草|ぼくそう}は {穂|ほ}が {出|で}たころ（{出穂期|しゅっすいき}）に {刈|か}ると、{量|りょう}も {栄養|えいよう}も ちょうど よいよ。",
+         "{刈|か}った {草|くさ}を {少|すこ}し {干|ほ}して、まるめて ラップで つつむと、{乳酸菌|にゅうさんきん}の はたらきで「サイレージ」という {保存食|ほぞんしょく}に なるよ。",
+         "{飼料用|しりょうよう}トウモロコシは、{実|み}が {固|かた}まってきた「{黄熟期|おうじゅくき}」に {収穫|しゅうかく}するのが よいよ。",
+         "{牛|うし}の えさを {外国|がいこく}から {買|か}うだけでなく、{自分|じぶん}たちで つくる「{自給飼料|じきゅうしりょう}」を {増|ふ}やす {研究|けんきゅう}が すすんでいるよ。",
+         "ICTや ドローンを つかって、えさの {作物|さくもつ}を {効率|こうりつ}よく つくる {研究|けんきゅう}も あるよ。"].map(R_),
+  onStart
+});
+</script></body></html>

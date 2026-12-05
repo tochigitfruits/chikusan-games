@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>たいひ こうじょう</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.9));
+  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#efebe9,#fff8e1)}
+.top{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*.4) calc(var(--u)*1.6);border-radius:calc(var(--u)*2);
+  background:#fff;border:3px solid #bcaaa4;font-weight:900;font-size:max(calc(var(--u)*2.1),12px)}
+.top .nb{margin-left:auto;display:flex;align-items:center;gap:.4em}
+.top .nbg{width:calc(var(--u)*14);height:max(calc(var(--u)*1.6),9px);border-radius:99px;background:#e0e0e0;overflow:hidden;border:2px solid #8d6e63}
+.top .nbg b{display:block;height:100%;width:0;background:linear-gradient(90deg,#9ccc65,#fbc02d,#e53935)}
+.piles{flex:1 1 0;min-height:0;display:grid;gap:max(8px,calc(var(--u)*1));grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+@media (max-aspect-ratio:1/1){.piles{grid-template-columns:1fr;grid-template-rows:repeat(var(--n),minmax(0,1fr))}}
+.pile{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.3em;background:#fff;border:4px solid #a1887f;border-radius:calc(var(--u)*2);padding:calc(var(--u)*.7);overflow:hidden}
+@media (max-aspect-ratio:1/1){.pile{flex-direction:row}.pile .art{flex:0 0 32%}.pile .side{flex:1 1 0;display:flex;flex-direction:column;gap:.3em;min-width:0}}
+.pile .side{display:contents}
+@media (max-aspect-ratio:1/1){.pile .side{display:flex}}
+.pile .art{flex:1 1 0;min-height:0;position:relative}
+.pile .art svg{width:100%;height:100%;display:block}
+.pile .done{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:max(calc(var(--u)*2.6),14px);color:#2e7d32;background:rgba(232,245,233,.85);text-align:center}
+.g{display:grid;grid-template-columns:4.6em 1fr 3.2em;align-items:center;gap:.4em;font-weight:900;font-size:max(calc(var(--u)*1.75),10px);white-space:nowrap}
+.g .gb{position:relative;height:max(calc(var(--u)*1.5),9px);border-radius:99px;background:#eceff1;border:2px solid #90a4ae;overflow:hidden}
+.g .gb b{display:block;height:100%;width:0}
+.g .gb .z{position:absolute;top:0;bottom:0;background:rgba(76,175,80,.28);border-left:2px solid #43a047;border-right:2px solid #43a047}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em}
+.act{min-height:max(48px,calc(var(--u)*7.5));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;background:#fff;border:3px solid var(--c);
+  border-radius:calc(var(--u)*1.4);cursor:pointer;font-weight:900;font-size:max(calc(var(--u)*1.65),10px);line-height:1.2;box-shadow:0 .18em 0 var(--c);text-align:center}
+.act .ic{font-size:calc(var(--u)*3);line-height:1}
+.act:active{transform:translateY(.15em)}
+.act.hint{animation:hint .7s ease-in-out infinite alternate}
+@keyframes hint{to{box-shadow:0 .18em 0 var(--c),0 0 0 .4em rgba(255,193,7,.75)}}
+.msg{flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
+  font-weight:900;font-size:max(calc(var(--u)*2.05),12px);line-height:1.7}
+.msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
+.steam path{animation:st 1.6s ease-in-out infinite}.steam path:nth-child(2){animation-delay:.5s}.steam path:nth-child(3){animation-delay:1s}
+@keyframes st{0%{opacity:0;transform:translateY(8px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-14px)}}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+const WET = [55, 70];          // 堆肥化に ちょうど よい 水分（%）
+const LV = {
+  easy:   { n: 1, speed: 1.25, o2: false, hot: false, odor: false, hint: true, time: 70 },
+  normal: { n: 2, speed: 1.1,  o2: true,  hot: false, odor: false, time: 75 },
+  hard:   { n: 3, speed: 1.0,  o2: true,  hot: true,  odor: false, time: 85 },
+  super:  { n: 3, speed: 1.0,  o2: true,  hot: true,  odor: true,  time: 90 }
+};
+const ACTS = {
+  mix:  { ic: "🌾", c: "#a1887f", e: "もみがらを まぜる", n: "もみがらを {混|ま}ぜる", x: "{副資材|ふくしざい}で {水分調整|すいぶんちょうせい}" },
+  turn: { ic: "🚜", c: "#ef6c00", e: "かきまぜる", n: "{切|き}り{返|かえ}し", x: "{切|き}り{返|かえ}し（{酸素供給|さんそきょうきゅう}）" },
+  water:{ ic: "💧", c: "#1e88e5", e: "みずを たす", n: "{水|みず}を {足|た}す", x: "{加水|かすい}" }
+};
+let G = null;
+const T3 = (e, n, x) => R_(G.exp ? x : G.kj ? n : e);
+const L = o => T3(o.e, o.n, o.x);
+
+function newPile(p) { Object.assign(p, { wet: LAB.rand(78, 84), temp: 20, o2: 60, mat: 0, smell: 10, hotT: 0, fin: false }); }
+function onStart(level) {
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, exp: LAB.expert, score: 0, made: 0, good: 0, odor: 0, piles: [] };
+  const el = LAB.el(`<div class="game"><div class="top"><span>♨️ ${T3("ふんを たいひに しよう！", "ふんを {堆肥|たいひ}に しよう！", "{家畜|かちく}ふんの {堆肥化|たいひか}")}</span>
+    ${lv.odor ? `<span class="nb">🏠 ${R_("ご{近所|きんじょ}の においメーター")}<span class="nbg"><b></b></span></span>` : ""}</div>
+    <div class="piles" style="--n:${lv.n}"></div><div class="msg"></div></div>`);
+  LAB.stage.append(el); G.el = el;
+  const box = el.querySelector(".piles");
+  for (let i = 0; i < lv.n; i++) {
+    const p = { i };
+    newPile(p);
+    p.d = LAB.el(`<div class="pile"><div class="art"></div><div class="side">
+      <div class="g"><span>💧${T3("みず", "{水分|すいぶん}", "{水分|すいぶん}")}</span><span class="gb"><span class="z" style="left:${WET[0]}%;width:${WET[1] - WET[0]}%"></span><b class="bw" style="background:#42a5f5"></b></span><span class="vw"></span></div>
+      <div class="g"><span>🌡${T3("おんど", "{温度|おんど}", "{品温|ひんおん}")}</span><span class="gb">${lv.hot ? `<span class="z" style="left:${60 / 80 * 100}%;width:${100 - 60 / 80 * 100}%"></span>` : ""}<b class="bt" style="background:linear-gradient(90deg,#ffca28,#e53935)"></b></span><span class="vt"></span></div>
+      ${lv.o2 ? `<div class="g"><span>🫧${T3("くうき", "{空気|くうき}", "{酸素|さんそ}")}</span><span class="gb"><b class="bo" style="background:#80cbc4"></b></span><span class="vo"></span></div>` : ""}
+      <div class="g"><span>✨${T3("できぐあい", "でき{具合|ぐあい}", "{熟度|じゅくど}")}</span><span class="gb"><b class="bm" style="background:#8d6e63"></b></span><span class="vm"></span></div>
+      <div class="acts"></div></div></div>`);
+    const acts = p.d.querySelector(".acts");
+    for (const k of ["mix", "turn", "water"]) {
+      const a = ACTS[k];
+      const b = LAB.el(`<button class="act" style="--c:${a.c}" data-k="${k}"><span class="ic">${a.ic}</span><span>${L(a)}</span></button>`);
+      b.addEventListener("click", () => act(p, k));
+      acts.append(b);
+    }
+    box.append(p.d); G.piles.push(p);
+  }
+  say(T3("ふんは みずが おおすぎ！ もみがらを まぜて みずを へらそう", "ふんは {水分|すいぶん}が {多|おお}すぎ。もみがらを {混|ま}ぜて ちょうどよく しよう", "{生|なま}ふんは {水分|すいぶん}{約|やく}80%。{副資材|ふくしざい}で 55〜70%に {調整|ちょうせい}しよう"));
+  G.last = performance.now();
+  LAB.timer(lv.time, null, end);
+  G.raf = requestAnimationFrame(loop);
+}
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = t; m.className = "msg" + (cls ? " " + cls : ""); }
+function act(p, k) {
+  if (!G || G.over || p.fin) return;
+  LAB.sfx("tap");
+  if (k === "mix") {
+    if (p.wet < WET[0]) { say(T3("もう かわいてるよ！ まぜすぎ", "もう {乾|かわ}いてるよ。{混|ま}ぜすぎ", "{水分|すいぶん}{過少|かしょう}。{副資材|ふくしざい}は もう {不要|ふよう}"), "ng"); LAB.sfx("ng"); return; }
+    p.wet -= 7; p.o2 = Math.min(100, p.o2 + 15);
+    say(T3("もみがらで ふかふかに！", "もみがらで ふかふかに！ {空気|くうき}も {入|はい}りやすい", "{副資材|ふくしざい}で {水分|すいぶん}と {通気性|つうきせい}を {改善|かいぜん}"), "ok");
+  } else if (k === "turn") {
+    if (p.wet > WET[1] + 4) { say(T3("びしょびしょで くうきが はいらないよ。さきに もみがらを", "{水分|すいぶん}が {多|おお}すぎて {空気|くうき}が {入|はい}らない。{先|さき}に もみがらを", "{高水分|こうすいぶん}で {通気|つうき}{不良|ふりょう}。{先|さき}に {水分調整|すいぶんちょうせい}"), "ng"); LAB.sfx("ng"); p.smell += 5; return; }
+    p.o2 = 100; p.temp = Math.max(20, p.temp - 8); p.smell = Math.max(0, p.smell - 10);
+    say(T3("かきまぜて くうきを いれた！ びせいぶつが げんきに", "{切|き}り{返|かえ}して {空気|くうき}を {入|い}れた！ {微生物|びせいぶつ}が {元気|げんき}に", "{切|き}り{返|かえ}しで {好気性|こうきせい}{発酵|はっこう}を {促進|そくしん}"), "ok");
+  } else {
+    if (p.wet >= WET[0]) { say(T3("みずは もう たりてるよ", "{水|みず}は もう {足|た}りてるよ", "{水分|すいぶん}は {十分|じゅうぶん}"), "ng"); LAB.sfx("ng"); p.wet = Math.min(90, p.wet + 4); return; }
+    p.wet += 8;
+    say(T3("みずを たして びせいぶつが また はたらける！", "{水|みず}を {足|た}して {微生物|びせいぶつ}が また はたらける", "{加水|かすい}で {微生物|びせいぶつ}{活性|かっせい}が {回復|かいふく}"), "ok");
+  }
+  LAB.sfx("ok");
+  draw(p);
+}
+function loop(now) {
+  if (!G || G.over) return;
+  const dt = Math.min(.1, (now - G.last) / 1000); G.last = now;
+  const sp = G.lv.speed;
+  let odorSum = 0;
+  for (const p of G.piles) {
+    if (p.fin) continue;
+    const wetOK = p.wet >= WET[0] - 3 && p.wet <= WET[1] + 3 ? 1 : p.wet > WET[1] + 3 ? .15 : .25;
+    const o2 = G.lv.o2 ? p.o2 / 100 : 1;
+    const act = wetOK * Math.max(.1, o2);
+    const target = 22 + 55 * Math.min(1, act * 1.25) * (p.mat < 60 ? 1 : 1 - (p.mat - 60) / 40 * .8);   // 熟成が すすむと 温度が 下がる
+    p.temp += (target - p.temp) * dt * .35 * sp;
+    if (G.lv.o2) p.o2 = Math.max(0, p.o2 - dt * (6 + act * 6) * sp);
+    if (p.temp > 45) p.wet -= dt * .45 * sp;          // 発酵の 熱で 水分が 飛ぶ
+    if (p.temp >= 60) p.hotT += dt;
+    const need = G.lv.hot ? (p.hotT >= 6 ? 1 : .55) : 1;   // ハード以上：60℃以上を しばらく 続けないと 仕上がらない
+    p.mat = Math.min(G.lv.hot && p.hotT < 6 ? 70 : 100, p.mat + dt * act * 4.2 * sp * (p.temp >= 50 ? 1.3 : 1) * need);
+    const anaer = p.wet > WET[1] + 3 || (G.lv.o2 && p.o2 < 20);
+    p.smell = Math.max(0, Math.min(100, p.smell + dt * (anaer ? 9 : -5)));
+    odorSum += p.smell;
+    if (p.mat >= 100) finish(p);
+    draw(p);
+  }
+  if (G.lv.odor) {
+    G.odor = Math.max(0, Math.min(100, G.odor + dt * (odorSum / G.piles.length - 30) * .12));
+    G.el.querySelector(".nbg b").style.width = G.odor + "%";
+    if (G.odor >= 100) { G.odor = 55; G.score = Math.max(0, G.score - 40); LAB.setScore(G.score); say(R_("ご{近所|きんじょ}から においの {苦情|くじょう}が きた！ −40{点|てん}"), "ng"); LAB.sfx("ng"); }
+  }
+  if (G.lv.hint) hint();
+  G.raf = requestAnimationFrame(loop);
+}
+function hint() {
+  for (const p of G.piles) {
+    let k = null;
+    if (!p.fin) { if (p.wet > WET[1]) k = "mix"; else if (p.wet < WET[0] - 2) k = "water"; else if (p.temp < 40 && p.mat < 90) k = "turn"; }
+    p.d.querySelectorAll(".act").forEach(b => b.classList.toggle("hint", b.dataset.k === k));
+  }
+}
+function finish(p) {
+  p.fin = true;
+  const smelly = p.smell > 40;
+  const pts = smelly ? 80 : 150;
+  G.made++; if (!smelly) G.good++;
+  G.score += pts; LAB.setScore(G.score); LAB.sfx("clear");
+  say(smelly ? T3("たいひが できた！ でも ちょっと くさいね", "{堆肥|たいひ}が できた！ でも ちょっと におうね", "{完熟|かんじゅく}{堆肥|たいひ}！ ただし {臭気|しゅうき}が {強|つよ}め") :
+    T3("さらさらの いい たいひが できた！ はたけへ GO！", "さらさらで においの {少|すく}ない {堆肥|たいひ}！ {畑|はたけ}へ", "{完熟|かんじゅく}{堆肥|たいひ}！ {温度|おんど}が {下|さ}がり、においも {少|すく}ない"), smelly ? "ng" : "ok");
+  draw(p);
+  setTimeout(() => { if (G && !G.over) { newPile(p); p.fin = false; draw(p); } }, 1800);
+}
+function pileSVG(p) {
+  const col = p.mat >= 100 ? "#5d4037" : p.mat > 60 ? "#6d4c41" : p.wet > WET[1] ? "#8d7b4a" : "#7b5e3b";
+  const steam = p.temp >= 45 ? `<g class="steam" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"><path d="M70 40q-6-8 0-16t0-16"/><path d="M100 34q-6-8 0-16t0-16"/><path d="M130 40q-6-8 0-16t0-16"/></g>` : "";
+  const stink = p.smell > 40 ? `<g stroke="#7cb342" stroke-width="3" fill="none" opacity=".9"><path d="M40 50q6-6 0-12t0-12"/><path d="M160 50q6-6 0-12t0-12"/></g><text x="150" y="30" font-size="16">💨</text>` : "";
+  const straw = p.wet <= WET[1] + 6 ? `<g stroke="#e6c46a" stroke-width="2">${[50, 70, 92, 110, 130, 150].map((x, i) => `<path d="M${x} ${80 - (i % 3) * 6}l8 -4"/>`).join("")}</g>` : "";
+  const wetS = p.wet > WET[1] + 3 ? `<ellipse cx="100" cy="110" rx="80" ry="6" fill="#4e6b3a" opacity=".5"/>` : "";
+  return `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">${wetS}<path d="M10 110Q30 50 100 44Q170 50 190 110Z" fill="${col}" stroke="#3e2723" stroke-width="3"/>${straw}${steam}${stink}
+    <rect x="0" y="108" width="200" height="12" fill="#9e9e9e"/></svg>`;
+}
+function draw(p) {
+  const d = p.d;
+  d.querySelector(".art").innerHTML = pileSVG(p) + (p.fin ? `<div class="done">${T3("できあがり！", "{完成|かんせい}！", "{完熟|かんじゅく}！")}</div>` : "");
+  d.querySelector(".bw").style.width = p.wet + "%"; d.querySelector(".vw").textContent = Math.round(p.wet) + "%";
+  d.querySelector(".bt").style.width = Math.min(100, p.temp / 80 * 100) + "%"; d.querySelector(".vt").textContent = Math.round(p.temp) + "℃";
+  if (G.lv.o2) { d.querySelector(".bo").style.width = p.o2 + "%"; d.querySelector(".vo").textContent = Math.round(p.o2); }
+  d.querySelector(".bm").style.width = p.mat + "%"; d.querySelector(".vm").textContent = Math.round(p.mat) + "%";
+}
+function end() {
+  if (!G || G.over) return; G.over = true; cancelAnimationFrame(G.raf);
+  const g = G, target = g.lv.n * 2;
+  const stars = g.good >= target ? 3 : g.made >= g.lv.n ? 2 : g.made >= 1 ? 1 : 0;
+  const message = R_(stars === 3 ? (g.kj ? "{最高|さいこう}の {堆肥|たいひ}{工場|こうじょう}！" : "さいこうの たいひ こうじょう！") : stars ? (g.kj ? "{堆肥|たいひ}が できたね！" : "たいひが できたね！") : (g.kj ? "{水分|すいぶん}と {空気|くうき}が ポイントだよ。もう{一回|いっかい}！" : "みずと くうきが ポイント！ もういっかい！"));
+  LAB.finish({ score: g.score, stars, message, detail: R_(g.kj ? `できた {堆肥|たいひ}：<b>${g.made}</b>やま（においの {少|すく}ない {堆肥|たいひ} ${g.good}）` : `できた たいひ：<b>${g.made}</b>やま`) });
+}
+LAB.init({
+  id: "taihi", title: "たいひ こうじょう", lab: "", icon: "♨️", color: "#795548",
+  how: ["{牛|うし}や {豚|ぶた}の ふんを、{微生物|びせいぶつ}の ちからで <b>{堆肥|たいひ}</b>（{畑|はたけ}の えいよう）に しよう",
+        "<b>{水分|すいぶん}</b>を {緑|みどり}の はんいに → <b>{切|き}り{返|かえ}し</b>で {空気|くうき}を {入|い}れると {温度|おんど}が {上|あ}がって はやく できるよ",
+        "ハード{以上|いじょう}は 60℃{以上|いじょう}を しばらく {保|たも}たないと {完成|かんせい}しないよ"].map(R_),
+  tips: ["{生|なま}の ふんは {水分|すいぶん}が {約|やく}80%。もみがらや おがくずを {混|ま}ぜて、55〜70%くらいに すると {発酵|はっこう}が すすむよ。",
+         "{堆肥|たいひ}の {中|なか}は {微生物|びせいぶつ}の はたらきで 60℃{以上|いじょう}に なる。この {熱|ねつ}で {雑草|ざっそう}の {種|たね}や {病原菌|びょうげんきん}が {死|し}ぬんだ。",
+         "{切|き}り{返|かえ}し（かきまぜ）で {空気|くうき}を {入|い}れないと、{表面|ひょうめん}しか {発酵|はっこう}せず、くさい においの もとに なるよ。",
+         "{家畜|かちく}の ふんから つくった {堆肥|たいひ}を {畑|はたけ}で つかうと、ごみを {減|へ}らして {資源|しげん}を めぐらせる「{循環|じゅんかん}」に なるよ。",
+         "においを はかる {新|あたら}しい {方法|ほうほう}や、{堆肥|たいひ}を {肥料|ひりょう}の {原料|げんりょう}に する {研究|けんきゅう}も すすんでいるよ。"].map(R_),
+  onStart
+});
+</script></body></html>
