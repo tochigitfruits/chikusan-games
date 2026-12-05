@@ -77,7 +77,7 @@ const LAB = (() => {
 
 
   // ---- 会場ランキング（labs_server.py が あるときだけ。file:// や GitHub Pages では ボタンを 出さない） ----
-  const RANK_GAMES = ["ushi", "cheese", "wagyu", "buta", "makiba", "taihi", "pairs"];
+  const RANK_GAMES = ["ushi", "cheese", "wagyu", "buta", "makiba", "taihi", "pairs", "houboku"];
   let rankP = null;
   function rankPing() {
     if (rankP) return rankP;

@@ -40,12 +40,13 @@
 "use strict";
 const ic = (svg) => `<span style="display:inline-block;width:1.5em;height:1em;vertical-align:-0.1em">${svg}</span>`;
 const GAMES = [
-  { id:"ushi",   file:"game_ushi.html",   ic:ic(ART.cow({kind:"holstein",hot:true})), c:"#0288d1", nm:"うしを あつさから まもれ！", ds:"<ruby>扇風機<rt>せんぷうき</rt></ruby>や <ruby>水<rt>みず</rt></ruby>で <ruby>牛<rt>うし</rt></ruby>を すずしく" },
+  { id:"ushi",   file:"game_ushi.html",   ic:ic(ART.cow({kind:"holstein",hot:true})), c:"#0288d1", nm:"うしを あつさから まもれ！", ds:"<ruby>天気<rt>てんき</rt></ruby>に <ruby>合<rt>あ</rt></ruby>う あつさ たいさくを えらぼう" },
   { id:"cheese", file:"game_cheese.html", ic:"🧀", c:"#f9a825", nm:"チーズ こうぼう", ds:"<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>から チーズを <ruby>作<rt>つく</rt></ruby>ろう" },
-  { id:"wagyu",  file:"game_wagyu.html",  ic:ic(ART.cow({kind:"wagyu"})), c:"#6d4c41", nm:"わぎゅう そだて めいじん", ds:"えさを くふうして おいしい <ruby>和牛<rt>わぎゅう</rt></ruby>に" },
+  { id:"wagyu",  file:"game_wagyu.html",  ic:ic(ART.cow({kind:"wagyu"})), c:"#6d4c41", nm:"わぎゅう そだて めいじん", ds:"お<ruby>父<rt>とう</rt></ruby>さん<ruby>牛<rt>うし</rt></ruby>を えらんで <ruby>育<rt>そだ</rt></ruby>てよう" },
   { id:"buta",   file:"game_buta.html",   ic:ic(ART.pig({kind:"lw"})), c:"#e57373", nm:"ぶたさん けんこう パトロール", ds:"<ruby>具合<rt>ぐあい</rt></ruby>の わるい <ruby>豚<rt>ぶた</rt></ruby>を <ruby>見<rt>み</rt></ruby>つけよう" },
-  { id:"makiba", file:"game_makiba.html", ic:"🌾", c:"#558b2f", nm:"まきばの かりとり めいじん", ds:"<ruby>牛<rt>うし</rt></ruby>の ごはんを ちょうどいい ときに かりとろう" },
+  { id:"makiba", file:"game_makiba.html", ic:"🌾", c:"#558b2f", nm:"まきばの かりとり めいじん", ds:"<ruby>天気<rt>てんき</rt></ruby>を <ruby>見<rt>み</rt></ruby>て <ruby>牛<rt>うし</rt></ruby>の ごはんを かりとろう" },
   { id:"taihi",  file:"game_taihi.html",  ic:"♨️", c:"#795548", nm:"たいひ こうじょう", ds:"ふんを まぜて <ruby>畑<rt>はたけ</rt></ruby>の えいように" },
+  { id:"houboku", file:"game_houboku.html", ic:"🛸", c:"#33691e", nm:"ほうぼく うしおい", ds:"<ruby>牛<rt>うし</rt></ruby>を おいかけて おうちへ かえそう" },
   { id:"pairs",  file:"game_pairs.html",  ic:"🃏", c:"#2e7d32", nm:"うし・ぶた しんけいすいじゃく", ds:"<ruby>牛<rt>うし</rt></ruby>や <ruby>豚<rt>ぶた</rt></ruby>の なかまの ペアを <ruby>探<rt>さが</rt></ruby>そう" }
 ];
 const grid = document.getElementById("grid");

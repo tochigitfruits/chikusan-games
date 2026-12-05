@@ -2,299 +2,186 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>うしを あつさから まもれ！</title><link rel="stylesheet" href="labs_common.css"><style>
 .game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.9));
-  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#e3f2fd,#fff8e1)}
-.sky{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:.3em calc(var(--u)*2);padding:calc(var(--u)*.5) calc(var(--u)*2);
-  border-radius:calc(var(--u)*2);background:#fff;border:3px solid #90caf9;font-weight:900;font-size:max(calc(var(--u)*2.2),12px)}
-.sky b{font-size:1.35em}
-.sky .thi{padding:.1em .7em;border-radius:99px;color:#fff;background:#43a047;transition:background .5s}
-.sky .clock{margin-left:auto}
-.barn{flex:1 1 0;min-height:0;display:grid;gap:max(8px,calc(var(--u)*.9));
-  grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
-.n4{--cols:2;--rows:2}.n6{--cols:3;--rows:2}.n9{--cols:3;--rows:3}
-@media (max-aspect-ratio:1/1){.n6{--cols:2;--rows:3}}
-.cell{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:calc(var(--u)*2);border:4px solid #bcaaa4;
-  background:linear-gradient(#fffde7 0 62%,#d7ccc8 62%);cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s}
-.cell.has{border-color:#ffb300}
-.cell.sel{border-color:#ff6f00;box-shadow:0 0 0 4px rgba(255,111,0,.4);transform:scale(1.015)}
-.cell .cw{position:absolute;left:6%;right:6%;bottom:4%;top:24%;display:flex;align-items:flex-end;justify-content:center}
-.cell .cw svg{width:100%;height:100%}
-.cell .nm{position:absolute;left:.5em;bottom:.3em;font-weight:900;font-size:max(calc(var(--u)*1.6),10px);color:#5d4037;background:rgba(255,255,255,.8);border-radius:99px;padding:0 .5em}
-.cell .fan{position:absolute;right:4%;top:22%;font-size:calc(var(--u)*4);opacity:0;transition:opacity .3s}
-.cell.cool .fan{opacity:1;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.cell .heat{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 70%,rgba(255,87,34,.35),transparent 70%);opacity:0;transition:opacity .5s}
-.cell.hot .heat{opacity:1}
-.cell .wetfx{position:absolute;left:20%;right:20%;top:22%;height:40%;pointer-events:none;opacity:0;
-  background:repeating-linear-gradient(100deg,transparent 0 10px,rgba(66,165,245,.55) 10px 13px);transition:opacity .3s}
-.cell.wet .wetfx{opacity:1}
-.bubw{position:absolute;left:0;right:0;top:3%;display:flex;justify-content:center;pointer-events:none;z-index:2}
-.bubw[hidden]{display:none}
-.bub{position:relative;max-width:96%;display:flex;align-items:center;gap:.3em;background:#fff;border:3px solid #ffb300;
-  border-radius:calc(var(--u)*1.8);padding:.15em .6em .5em;font-weight:900;font-size:max(calc(var(--u)*2),10.5px);box-shadow:0 .15em .4em rgba(0,0,0,.25)}
-.bub .ic{font-size:1.4em;line-height:1}
-.bub .bar{position:absolute;left:.6em;right:.6em;bottom:.2em;height:.32em;border-radius:99px;background:#e0e0e0;overflow:hidden}
-.bub .bar b{display:block;height:100%;width:100%;background:#43a047}
-.bub.urgent{animation:urg .4s ease-in-out infinite alternate}
-@keyframes urg{to{transform:scale(1.07)}}
-.float{position:absolute;left:0;right:0;text-align:center;top:40%;z-index:3;pointer-events:none;font-weight:900;
-  font-size:max(calc(var(--u)*3.2),15px);color:#2e7d32;text-shadow:0 0 4px #fff,0 0 4px #fff;animation:fl 1.1s ease-out forwards}
-.float.ng{color:#c62828}
-@keyframes fl{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
-.msg{flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#e3f2fd,#fff8e1);overflow:auto}
+.wx{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:.2em calc(var(--u)*2);padding:calc(var(--u)*.6) calc(var(--u)*1.6);
+  border-radius:calc(var(--u)*2);background:#fff;border:3px solid #90caf9;font-weight:900;font-size:max(calc(var(--u)*2.2),12px);line-height:1.8}
+.wx b{font-size:1.25em}
+.wx .thi{padding:.05em .7em;border-radius:99px;color:#fff}
+.barn{flex:1 1 0;min-height:calc(var(--u)*11);display:flex;align-items:flex-end;justify-content:space-around;border-radius:calc(var(--u)*2);border:4px solid #bcaaa4;
+  background:linear-gradient(#fffde7 0 62%,#d7ccc8 62%);padding:0 2%;position:relative;overflow:hidden}
+.barn .cw{flex:1 1 0;max-width:30%;height:88%}
+.barn .cw svg{width:100%;height:100%}
+.barn .milk{position:absolute;right:.6em;top:.4em;background:#fff;border:3px solid #8d6e63;border-radius:99px;padding:.05em .8em;font-weight:900;font-size:max(calc(var(--u)*2.3),13px)}
+.opts{flex:0 0 auto;display:grid;gap:max(8px,calc(var(--u)*.9));grid-template-columns:repeat(auto-fit,minmax(min(100%,max(150px,calc(var(--u)*26))),1fr))}
+.op{display:flex;align-items:center;gap:.4em;min-height:max(56px,calc(var(--u)*8));background:#fff;border:4px solid #0288d1;border-radius:calc(var(--u)*1.8);cursor:pointer;
+  padding:.2em .6em;font-weight:900;font-size:max(calc(var(--u)*2),11px);line-height:1.6;text-align:left;box-shadow:0 .2em 0 #0288d1}
+.op *{pointer-events:none}
+.op .ic{font-size:calc(var(--u)*3.6);line-height:1}
+.op .co{margin-left:auto;white-space:nowrap}
+.op.on{background:#0288d1;color:#fff}
+.op.ok{border-color:#43a047;box-shadow:0 .2em 0 #43a047;background:#e8f5e9;color:#1b5e20}
+.op.ng{border-color:#e53935;box-shadow:0 .2em 0 #e53935;background:#ffebee;color:#b71c1c}
+.op.off{opacity:.45}
+.op small{display:block;font-size:.82em;font-weight:700;line-height:1.5}
+.bot{position:sticky;bottom:0;flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*1.5);flex-wrap:wrap;justify-content:center}
+.msg{flex:1 1 20em;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
   border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
-  font-weight:900;font-size:max(calc(var(--u)*2.1),12px);line-height:1.7}
+  font-weight:900;font-size:max(calc(var(--u)*2.05),12px);line-height:1.8}
 .msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
-.tools{flex:0 0 auto;display:flex;gap:max(8px,calc(var(--u)*1))}
-.tool{flex:1 1 0;min-width:0;min-height:max(56px,calc(var(--u)*9));display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:.1em;padding:.15em;background:#fff;border:4px solid var(--c);border-radius:calc(var(--u)*2);cursor:pointer;text-align:center;line-height:1.15;
-  font-weight:900;font-size:max(calc(var(--u)*1.9),10.5px);box-shadow:0 .2em 0 var(--c)}
-.tool .ic{font-size:calc(var(--u)*4);line-height:1}
-.tool.sel{background:var(--c);color:#fff;transform:translateY(.15em);box-shadow:0 .05em 0 var(--c)}
-.tool.hint{animation:hint .7s ease-in-out infinite alternate}
-@keyframes hint{to{box-shadow:0 .2em 0 var(--c),0 0 0 .5em rgba(255,193,7,.75)}}
 </style></head>
 <body><main id="stage"></main>
 <script src="labs_common.js"></script><script src="chikusan_art.js"></script>
 <script>
 "use strict";
-const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));   // {漢字|よみ} → ふりがな
-const CFG = {
-  easy:   { cows: 4, grace: 9,   interval: 5.5, maxSim: 2, penalty: 0,  unit: 60, hint: true },
-  normal: { cows: 6, grace: 7,   interval: 4.2, maxSim: 3, penalty: 15, unit: 50 },
-  hard:   { cows: 9, grace: 6,   interval: 3.4, maxSim: 4, penalty: 20, unit: 42 },
-  super:  { cows: 9, grace: 5.2, interval: 3.0, maxSim: 5, penalty: 30, unit: 40 }
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+/* たいさく。e＝イージー（ひらがな）、n＝ノーマル以上 */
+const OPT = {
+  fan:    { ic: "🌀", e: "せんぷうき", n: "{送風機|そうふうき}" },
+  water:  { ic: "🚰", e: "つめたい みず", n: "きれいで {冷|つめ}たい {水|みず}" },
+  shade:  { ic: "⛱️", e: "ひよけ", n: "{日|ひ}よけ" },
+  stove:  { ic: "🔥", e: "ストーブ", n: "ストーブ" },
+  blanket:{ ic: "🧣", e: "もうふ", n: "{毛布|もうふ}" },
+  mist:   { ic: "🌫️", n: "{細霧|さいむ}（ミスト）" },
+  shower: { ic: "🚿", n: "{牛|うし}の {体|からだ}に {散水|さんすい}" },
+  roof:   { ic: "🏠", n: "{屋根|やね}に {散水|さんすい}" },
+  night:  { ic: "🌙", n: "{夜|よる}も {送風|そうふう}" },
+  feed:   { ic: "🌾", n: "すずしい {時間|じかん}に えさ" }
 };
-const NAMES = ["モモ", "ハナ", "ミルク", "ユキ", "ココ", "チョコ", "ナナ", "サクラ", "ルル"];
-/* 道具：e＝イージー（ひらがな）、n＝ノーマル、x＝ハード以上（専門用語） */
-const TOOLS = {
-  fan:   { ic: "🌀", c: "#0288d1", e: "せんぷうき", n: "{送風機|そうふうき}", x: "{送風|そうふう}（ファン）" },
-  water: { ic: "🚰", c: "#1e88e5", e: "みず", n: "{水|みず}を {足|た}す", x: "{給水|きゅうすい}・{水槽|すいそう}{掃除|そうじ}" },
-  feed:  { ic: "🌾", c: "#7cb342", e: "えさ", n: "えさを よせる", x: "{餌寄|えさよ}せ" },
-  milk:  { ic: "🥛", c: "#8d6e63", e: "ちちしぼり", n: "{乳|ちち}しぼり", x: "{搾乳|さくにゅう}" },
-  fly:   { ic: "🪰", c: "#6d4c41", e: "むしよけ", n: "{虫|むし}よけ", x: "サシバエ{対策|たいさく}" },
-  shower:{ ic: "🚿", c: "#00897b", e: "みずを かける", n: "{体|からだ}に {水|みず}", x: "{牛体散水|ぎゅうたいさんすい}" },
-  mist:  { ic: "🌫️", c: "#5c6bc0", e: "きり", n: "きり", x: "{細霧|さいむ}（ミスト）" }
+const LV = {
+  easy:   { days: 3, pick: 2, opts: ["fan", "water", "shade", "stove", "blanket"], sc: ["dry", "dry", "dry"] },
+  normal: { days: 4, pick: 3, opts: ["fan", "water", "mist", "roof", "night"], sc: ["dry", "humid", "night", "cloud"] },
+  hard:   { days: 5, pick: 3, opts: ["fan", "water", "mist", "shower", "roof", "night"], sc: ["dry", "humid", "night", "cloud", "max"], num: true },
+  super:  { days: 5, pick: 4, opts: ["fan", "water", "mist", "shower", "roof", "night", "feed"], sc: ["humid", "cloud", "night", "max", "dry"], num: true, cost: { roof: 2, mist: 2 }, hide: true }
 };
-/* こまりごと */
-const ISS = {
-  hot:   { ic: "🥵", tool: "fan",   e: "あつい！ハアハア", n: "{暑|あつ}くて ハアハア", x: "{呼吸数|こきゅうすう}が {増|ふ}えている",
-           ok: "かぜで すずしく なった！", okx: "{風|かぜ}で {体感温度|たいかんおんど}が {下|さ}がった！", fail: "あつくて ちちが へっちゃった…" },
-  thirst:{ ic: "💧", tool: "water", e: "のどが からから", n: "{水|みず}が ない！", x: "{飲水|いんすい}できない",
-           ok: "ごくごく！ みずは ちちの もと", okx: "{牛|うし}は 1{日|にち}に 30〜100Lも {水|みず}を {飲|の}む！", fail: "みずが なくて ぐったり…" },
-  hungry:{ ic: "🌾", tool: "feed",  e: "えさが とどかない", n: "えさが {遠|とお}い", x: "{飼槽|しそう}の えさが {届|とど}かない",
-           ok: "もぐもぐ！", okx: "{採食量|さいしょくりょう}を {保|たも}てた！", fail: "えさが たべられなかった…" },
-  milk:  { ic: "🍼", tool: "milk",  e: "おちちが はった", n: "{乳|ちち}が はった", x: "{搾乳|さくにゅう}の {時間|じかん}",
-           ok: "ぎゅうにゅう ゲット！", okx: "{搾乳|さくにゅう}！", fail: "しぼるのが おくれた…", good: true },
-  fly:   { ic: "🪰", tool: "fly",   e: "むしが いっぱい", n: "{虫|むし}が いっぱい", x: "サシバエが {多|おお}い",
-           ok: "むしが いなくなった！", okx: "サシバエを {減|へ}らした！", fail: "むしで おちつかない…" },
-  vhot:  { ic: "🔥", tool: "heatX", e: "ぐったり", n: "ぐったり！", x: "{体温|たいおん}が {上|あ}がっている",
-           ok: "からだが ひえた！", okx: "", fail: "あつさで ぐったり…" }
+/* その日の 天気：t 気温、h 湿度、sun 日ざし、night 夜の気温 */
+const SC = {
+  dry:   { t: 34, h: 45, sun: true,  night: 21, e: "かんかんでり！", n: "カラッと {晴|は}れた {猛暑日|もうしょび}" },
+  humid: { t: 31, h: 85, sun: false, night: 24, n: "むしむしの {梅雨|つゆ}どき。{夜|よる}も むし{暑|あつ}い" },
+  night: { t: 35, h: 60, sun: true,  night: 26, n: "{昼|ひる}は {猛暑|もうしょ}、{夜|よる}も {気温|きおん}が {下|さ}がらない {熱帯夜|ねったいや}" },
+  cloud: { t: 29, h: 80, sun: false, night: 20, n: "くもりで むしむし。{夜|よる}は すずしい" },
+  max:   { t: 36, h: 70, sun: true,  night: 27, n: "この{夏|なつ} いちばんの {暑|あつ}さ。{昼|ひる}も {夜|よる}も {暑|あつ}い" }
 };
 let G = null;
-const L = (o, f = "") => R_(G.exp ? (o["x" + f] || o[f || "x"] || o.n) : G.kj ? (o["n" + f] || o.n) : (o["e" + f] || o.e));
-const thiOf = (t, h) => 0.8 * t + (h / 100) * (t - 14.4) + 46.4;    // 栃木県の資料の式
-const thiLv = v => v >= 80 ? ["#c62828", "{危険|きけん}", "きけん"] : v >= 75 ? ["#ef6c00", "{警告|けいこく}", "けいこく"] : v >= 70 ? ["#f9a825", "{注意|ちゅうい}", "ちゅうい"] : v >= 65 ? ["#fdd835", "{要注意|ようちゅうい}", "ようちゅうい"] : ["#43a047", "{安心|あんしん}", "あんしん"];
+const T = (e, n) => R_(G.kj ? n : (e || n));
+const thiOf = (t, h) => 0.8 * t + (h / 100) * (t - 14.4) + 46.4;    // 温湿度指数（栃木県の資料の式）
+const thiLv = v => v >= 80 ? ["#c62828", "{危険|きけん}"] : v >= 75 ? ["#ef6c00", "{警告|けいこく}"] : v >= 70 ? ["#f9a825", "{注意|ちゅうい}"] : v >= 65 ? ["#fbc02d", "{要注意|ようちゅうい}"] : ["#43a047", "{安心|あんしん}"];
 
+/* えらんだ たいさくの ききめ（THI を いくつ 下げたのと 同じか）と、その りゆう */
+function effect(set, sc) {
+  const fan = set.has("fan"), out = {}; let r = 0;
+  const add = (k, v, e, n) => { r += v; out[k] = { ok: v >= 2, e, n }; };
+  if (fan) add("fan", 6, "かぜで すずしい！ あつさ たいさくの きほん", "{風|かぜ}で {体感温度|たいかんおんど}が {下|さ}がる。{暑|あつ}さ{対策|たいさく}の {基本|きほん}！");
+  if (set.has("water")) add("water", 2, "あつい ひは みずを たくさん のむよ", "{暑|あつ}い {日|ひ}は {水|みず}を たくさん {飲|の}む。えさも {食|た}べられる");
+  if (set.has("shade")) add("shade", 3, "ひかげで ひざしを よけた", "{日|ひ}かげで {直射日光|ちょくしゃにっこう}を よけた");
+  if (set.has("stove")) add("stove", -6, "ストーブは ふゆの こうし よう！ よけい あつい…", "ストーブは {冬|ふゆ}の {子牛|こうし}{用|よう}！");
+  if (set.has("blanket")) add("blanket", -4, "もうふで もっと あつく なっちゃった…", "{毛布|もうふ}で よけい {暑|あつ}い…");
+  if (set.has("mist")) {
+    if (sc.h >= 70) add("mist", -2, "", "{湿度|しつど}が {高|たか}い {日|ひ}は {霧|きり}が かわかず、むし{暑|あつ}く なって {逆効果|ぎゃくこうか}…");
+    else if (fan) add("mist", 4, "", "かわいた {空気|くうき}に {霧|きり}＋{風|かぜ}。{水|みず}が かわく ときに {熱|ねつ}を うばう！");
+    else add("mist", 1.5, "", "{霧|きり}は {風|かぜ}と セットで ないと、あまり きかない");
+  }
+  if (set.has("shower")) {
+    if (fan) add("shower", 5, "", "{体|からだ}を ぬらして {風|かぜ}で かわかす。むし{暑|あつ}い {日|ひ}にも よく きく！");
+    else add("shower", -1, "", "ぬらすだけで {風|かぜ}が ないと、かわかずに むれて しまう");
+  }
+  if (set.has("roof")) sc.sun ? add("roof", 3, "", "{屋根|やね}を {冷|ひ}やして、{天井|てんじょう}からの {熱|ねつ}を ふせいだ") : add("roof", .5, "", "くもりの {日|ひ}は {屋根|やね}が {熱|あつ}く ならず、{効果|こうか}は {小|ちい}さい");
+  if (set.has("night")) sc.night >= 23 ? add("night", 3, "", "{夜|よる}の {風|かぜ}で、{昼|ひる}に たまった {体|からだ}の {熱|ねつ}を {逃|に}がせた") : add("night", .5, "", "{夜|よる}は すずしい {日|ひ}。{効果|こうか}は {小|ちい}さい");
+  if (set.has("feed")) add("feed", 1.5, "", "すずしい {時間|じかん}なら よく {食|た}べる（{効果|こうか}は ひかえめ）");
+  return { r, out };
+}
+const milkPct = (thi, r) => Math.max(50, Math.min(100, 100 - Math.max(0, thi - r - 68) * 2.5));
+const costOf = k => (G.lv.cost && G.lv.cost[k]) || 1;
+function best(sc) {     // いちばん よい くみあわせ（全とおり しらべる）
+  const o = G.lv.opts, thi = thiOf(sc.t, sc.h); let bm = 0, bs = [];
+  for (let m = 0; m < (1 << o.length); m++) {
+    const ks = o.filter((k, i) => m >> i & 1);
+    if (ks.reduce((s, k) => s + costOf(k), 0) > G.lv.pick) continue;
+    const p = milkPct(thi, effect(new Set(ks), sc).r);
+    if (p > bm + 1e-9) { bm = p; bs = ks; }
+  }
+  return { p: bm, ks: bs };
+}
 function onStart(level) {
-  const c = CFG[level];
-  const humid = level === "super" ? LAB.pick([45, 55, 85, 90]) : level === "hard" ? 65 : 60;
-  G = { level, c, kj: LAB.kanji, exp: LAB.expert, score: 0, milk: 0, fails: 0, cows: [], sel: null, tool: null, t: 0, humid, since: 0 };
-  const tools = ["fan", "water", "feed", "milk"].concat(level === "hard" ? ["fly", "shower"] : level === "super" ? ["fly", "shower", "mist"] : []);
-  G.tools = tools;
-  const el = LAB.el(`<div class="game">
-    <div class="sky"><span>🌡 <b class="tv">24</b>℃</span><span>💧 <b class="hv">${humid}</b>%</span>
-      <span class="thi">THI <b class="thv">70</b> <span class="thl"></span></span><span class="clock">🕘 <b class="ck">6:00</b></span></div>
-    <div class="barn n${c.cows}"></div>
-    <div class="msg">${R_(G.kj ? "{牛|うし}を タッチ → {合|あ}う {道具|どうぐ}を タッチ！" : "うしを タッチ → あう どうぐを タッチ！")}</div>
-    <div class="tools"></div></div>`);
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, day: 0, score: 0, bestSum: 0, sel: new Set(), done: false };
+  const el = LAB.el(`<div class="game"><div class="wx"></div><div class="barn"></div><div class="opts"></div>
+    <div class="bot"><div class="msg"></div><button class="btn orange go"></button></div></div>`);
   LAB.stage.append(el); G.el = el;
-  const barn = el.querySelector(".barn");
-  for (let i = 0; i < c.cows; i++) {
-    const slick = level !== "easy" && i === 1;   // 1頭は SLICK牛（毛が短く暑さに強い）
-    const cell = LAB.el(`<div class="cell"><div class="heat"></div><div class="wetfx"></div><div class="cw"></div><div class="fan">🌀</div>
-      <div class="nm">${NAMES[i]}${slick ? (G.kj ? "（SLICK）" : "（けが みじかい）") : ""}</div>
-      <div class="bubw" hidden><div class="bub"><span class="ic"></span><span class="tx"></span><span class="bar"><b></b></span></div></div></div>`);
-    const cw = { i, cell, iss: null, left: 0, cool: 0, wet: 0, slick, drawnHot: null };
-    cell.addEventListener("click", () => tapCow(cw));
-    barn.append(cell); G.cows.push(cw); drawCow(cw);
+  el.querySelector(".go").addEventListener("click", go);
+  for (const k of lv.opts) {
+    const o = OPT[k];
+    const b = LAB.el(`<button class="op" data-k="${k}"><span class="ic">${o.ic}</span><span class="tx">${T(o.e, o.n)}<small></small></span><span class="co">${lv.cost ? "🪙".repeat(costOf(k)) : ""}</span></button>`);
+    b.addEventListener("click", () => toggle(k));
+    el.querySelector(".opts").append(b);
   }
-  const tb = el.querySelector(".tools");
-  for (const k of tools) {
-    const t = TOOLS[k];
-    const b = LAB.el(`<button class="tool" style="--c:${t.c}" data-k="${k}"><span class="ic">${t.ic}</span><span>${L(t)}</span></button>`);
-    b.addEventListener("click", () => tapTool(k));
-    tb.append(b);
-  }
-  LAB.setScore(0);
-  G.last = performance.now(); G.spawnAt = 1.2;
-  G.timer = LAB.timer(60, null, end);
-  G.raf = requestAnimationFrame(loop);
+  newDay();
 }
-function drawCow(cw) {
-  const hot = cw.iss === "hot" || cw.iss === "vhot";
-  if (cw.drawnHot === hot) return;
-  cw.drawnHot = hot;
-  cw.cell.querySelector(".cw").innerHTML = ART.cow({ kind: "holstein", hot, slick: cw.slick });
+function used() { return [...G.sel].reduce((s, k) => s + costOf(k), 0); }
+function newDay() {
+  const sc = SC[G.lv.sc[G.day]]; G.sc = sc; G.sel = new Set(); G.done = false;
+  const thi = thiOf(sc.t, sc.h), lvv = thiLv(thi), e = G.el;
+  LAB.setInfo(`${G.day + 1} / ${G.lv.days} ${G.kj ? "日目" : "にちめ"}`);
+  e.querySelector(".wx").innerHTML = G.level === "easy" ? `☀️ <b>${sc.e}</b> とても あつい ひ` :
+    `<span>${G.lv.hide ? "" : R_(sc.n) + "　"}</span><span>🌡 <b>${sc.t}</b>℃</span><span>💧 <b>${sc.h}</b>%</span>` +
+    (G.lv.num ? `<span>${sc.sun ? "☀️ " + R_("{日|ひ}ざし {強|つよ}い") : "☁️ くもり"}</span><span>🌙 <b>${sc.night}</b>℃</span>` : "") +
+    `<span class="thi" style="background:${lvv[0]}">THI <b>${thi.toFixed(0)}</b> ${R_(lvv[1])}</span>`;
+  e.querySelectorAll(".op").forEach(b => { b.className = "op"; b.querySelector("small").innerHTML = ""; });
+  drawBarn(thi - 68 > 4, null);
+  e.querySelector(".go").innerHTML = T("これで 1にち すごす ▶", "この {対策|たいさく}で 1{日|にち} すごす ▶");
+  e.querySelector(".go").disabled = true;
+  say(T(`たいさくを ${G.lv.pick}つ えらぼう`, G.lv.cost ? `{対策|たいさく}を {選|えら}ぼう（コイン ${G.lv.pick}まいまで）` : `きょうの {天気|てんき}に {合|あ}う {対策|たいさく}を ${G.lv.pick}つ {選|えら}ぼう`));
 }
-/* 1日の 気温：朝 24℃ → 昼すぎ 34℃ → 夕方 29℃ */
-function weather() {
-  const p = G.t / 60, temp = 24 + 10 * Math.sin(Math.min(1, p * 1.25) * Math.PI * 0.9);
-  const hum = G.humid + (G.level === "super" ? 0 : -8 * Math.sin(p * Math.PI));
-  return { temp, hum, thi: thiOf(temp, hum) };
+function drawBarn(hot, pct) {
+  const b = G.el.querySelector(".barn");
+  b.innerHTML = [0, 1, 2].map(() => `<div class="cw">${ART.cow({ kind: "holstein", hot })}</div>`).join("") +
+    (pct == null ? "" : `<div class="milk">🥛 ${Math.round(pct)}%</div>`);
 }
-function loop(now) {
-  if (!G || G.over) return;
-  const dt = Math.min(0.1, (now - G.last) / 1000); G.last = now; G.t += dt;
-  const w = weather(); G.w = w;
-  const sk = G.el;
-  sk.querySelector(".tv").textContent = w.temp.toFixed(0);
-  sk.querySelector(".hv").textContent = w.hum.toFixed(0);
-  sk.querySelector(".thv").textContent = w.thi.toFixed(0);
-  const lv = thiLv(w.thi);
-  sk.querySelector(".thi").style.background = lv[0];
-  sk.querySelector(".thl").innerHTML = G.kj ? R_(lv[1]) : lv[2];
-  const hr = 6 + G.t / 60 * 14; sk.querySelector(".ck").textContent = Math.floor(hr) + ":" + (Math.floor((hr % 1) * 6) * 10 + "").padStart(2, "0");
-  // こまりごとを 出す（THI が 高いほど 多く、暑さの こまりごとが 出やすい）
-  G.spawnAt -= dt * (0.7 + Math.max(0, w.thi - 68) / 14);
-  const active = G.cows.filter(c => c.iss).length;
-  if (G.spawnAt <= 0) {
-    G.spawnAt = G.c.interval * LAB.rand(.75, 1.2);
-    if (active < G.c.maxSim) spawn(w);
-  }
-  for (const cw of G.cows) {
-    if (cw.cool > 0) { cw.cool -= dt; if (cw.cool <= 0) cw.cell.classList.remove("cool"); }
-    if (cw.wet > 0) { cw.wet -= dt; if (cw.wet <= 0) cw.cell.classList.remove("wet"); }
-    if (!cw.iss) continue;
-    cw.left -= dt;
-    const f = Math.max(0, cw.left / cw.max);
-    cw.bar.style.width = (f * 100) + "%"; cw.bar.style.background = f < .3 ? "#e53935" : f < .6 ? "#ffb300" : "#43a047";
-    cw.bub.classList.toggle("urgent", f < .3);
-    if (cw.left <= 0) failIss(cw);
-  }
-  G.raf = requestAnimationFrame(loop);
-}
-function spawn(w) {
-  const free = G.cows.filter(c => !c.iss);
-  if (!free.length) return;
-  const pool = [];
-  const heatW = Math.max(0, (w.thi - 66) / 4);
-  for (const cw of free) {
-    const resist = cw.slick ? 0.4 : 1;     // SLICK牛は 暑さに 強い
-    const cooled = cw.cool > 0 ? 0.15 : 1;
-    pool.push([cw, "hot", heatW * resist * cooled]);
-    pool.push([cw, "thirst", 1 + heatW * .3]);
-    pool.push([cw, "hungry", 0.8]);
-    pool.push([cw, "milk", 1.4]);
-    if (G.level === "hard" || G.level === "super") {
-      pool.push([cw, "fly", 0.6]);
-      if (w.thi >= 74) pool.push([cw, "vhot", heatW * .5 * resist * cooled]);
-    }
-  }
-  let sum = pool.reduce((s, p) => s + p[2], 0), r = Math.random() * sum;
-  for (const [cw, k, wt] of pool) { r -= wt; if (r <= 0) { setIss(cw, k); return; } }
-}
-/* とても暑い（ぐったり）ときの 正解：湿度が 低い日は ミスト、湿度が 高い日は 体に水をかける（ミストは 湿度を 上げて 逆効果） */
-function vhotTool() { return G.level === "super" && G.w.hum < 70 ? "mist" : "shower"; }
-function setIss(cw, k) {
-  const is = ISS[k];
-  cw.iss = k; cw.max = cw.left = G.c.grace * (k === "milk" ? 1.3 : 1);
-  const bw = cw.cell.querySelector(".bubw");
-  bw.hidden = false; cw.bub = bw.querySelector(".bub"); cw.bar = bw.querySelector(".bar b");
-  bw.querySelector(".ic").textContent = is.ic;
-  bw.querySelector(".tx").innerHTML = L(is);
-  cw.cell.classList.add("has"); cw.cell.classList.toggle("hot", k === "hot" || k === "vhot");
-  drawCow(cw);
-  if (G.c.hint && G.sel === cw) hint();
-}
-function clearIss(cw) {
-  cw.iss = null; cw.cell.querySelector(".bubw").hidden = true;
-  cw.cell.classList.remove("has", "hot"); drawCow(cw);
-}
-function float(cw, txt, ng) {
-  const f = LAB.el(`<div class="float${ng ? " ng" : ""}">${txt}</div>`);
-  cw.cell.append(f); setTimeout(() => f.remove(), 1100);
-}
-function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = t; m.className = "msg" + (cls ? " " + cls : ""); }
-function failIss(cw) {
-  const k = cw.iss; clearIss(cw);
-  G.fails++; G.score = Math.max(0, G.score - G.c.penalty); LAB.setScore(G.score);
-  float(cw, G.kj ? "ざんねん" : "ざんねん", true);
-  say(R_(G.kj ? (k === "hot" || k === "vhot" ? "{暑|あつ}さで {乳量|にゅうりょう}が {減|へ}っちゃった…" : ISS[k].fail) : ISS[k].fail), "ng");
-  LAB.sfx("ng");
-}
-function tapCow(cw) {
-  if (!G || G.over) return;
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = "<span>" + t + "</span>"; m.className = "msg" + (cls ? " " + cls : ""); }
+function toggle(k) {
+  if (G.done) return;
   LAB.sfx("tap");
-  if (G.tool) { apply(cw, G.tool); return; }
-  G.cows.forEach(c => c.cell.classList.toggle("sel", c === cw));
-  G.sel = cw;
-  if (cw.iss) say(L(ISS[cw.iss]) + "　→　" + (G.kj ? "{道具|どうぐ}を タッチ！".replace(/\{([^|}]+)\|([^}]+)\}/g, (m, a, b) => LAB.r(a, b)) : "どうぐを タッチ！"));
-  else say(G.kj ? R_("この{牛|うし}は {元気|げんき}！") : "この うしは げんき！");
-  hint();
+  if (G.sel.has(k)) G.sel.delete(k);
+  else if (used() + costOf(k) > G.lv.pick) { say(T(`${G.lv.pick}つまで だよ`, G.lv.cost ? "コインが たりないよ" : `${G.lv.pick}つまで だよ。どれかを やめてから {選|えら}ぼう`), "ng"); LAB.sfx("ng"); return; }
+  else G.sel.add(k);
+  G.el.querySelectorAll(".op").forEach(b => b.classList.toggle("on", G.sel.has(b.dataset.k)));
+  G.el.querySelector(".go").disabled = G.sel.size === 0;
 }
-function hint() {
-  G.el.querySelectorAll(".tool").forEach(b => b.classList.remove("hint"));
-  if (!G.c.hint || !G.sel || !G.sel.iss) return;
-  const want = G.sel.iss === "vhot" ? vhotTool() : ISS[G.sel.iss].tool;
-  const b = G.el.querySelector(`.tool[data-k="${want}"]`); if (b) b.classList.add("hint");
-}
-function tapTool(k) {
-  if (!G || G.over) return;
+function go() {
   LAB.sfx("tap");
-  if (G.sel) { apply(G.sel, k); return; }
-  G.tool = G.tool === k ? null : k;
-  G.el.querySelectorAll(".tool").forEach(b => b.classList.toggle("sel", b.dataset.k === G.tool));
-  say(G.tool ? (G.kj ? R_("つぎに {牛|うし}を タッチ！") : "つぎに うしを タッチ！") : "");
-}
-function apply(cw, k) {
-  G.sel = null; G.tool = null;
-  G.cows.forEach(c => c.cell.classList.remove("sel"));
-  G.el.querySelectorAll(".tool").forEach(b => b.classList.remove("sel", "hint"));
-  if (!cw.iss) {
-    if (k === "fan") { cw.cool = 12; cw.cell.classList.add("cool"); say(R_(G.kj ? "{先|さき}に {風|かぜ}を {当|あ}てて {暑|あつ}さに そなえた！" : "さきに かぜを あてて そなえた！"), "ok"); LAB.sfx("ok"); return; }
-    say(R_(G.kj ? "この{牛|うし}は いま こまって いないよ" : "この うしは いま こまって いないよ"), "ng"); LAB.sfx("ng"); return;
-  }
-  const want = cw.iss === "vhot" ? vhotTool() : ISS[cw.iss].tool;
-  if (k !== want) {
-    let why = G.kj ? "{道具|どうぐ}が ちがうよ" : "どうぐが ちがうよ";
-    if (cw.iss === "vhot" && k === "mist") why = "{湿度|しつど}が {高|たか}い{日|ひ}は きりが かわかず、むしあつく なって {逆効果|ぎゃくこうか}！";
-    if (cw.iss === "vhot" && k === "shower" && want === "mist") why = "きょうは {空気|くうき}が かわいて いるから、きり（ミスト）で {牛舎|ぎゅうしゃ}ごと ひやそう！";
-    say(R_(why), "ng"); LAB.sfx("ng"); cw.cell.classList.add("shake"); setTimeout(() => cw.cell.classList.remove("shake"), 260);
-    if (!G.c.hint) cw.left -= 1;
-    return;
-  }
-  const is = ISS[cw.iss], k0 = cw.iss;
-  let pts = G.c.unit;
-  if (k0 === "milk") { const kg = cw.slick || cw.cool > 0 ? 12 : 10; G.milk += kg; pts += 10; float(cw, `🥛 +${kg}kg`); }
-  else float(cw, `+${pts}`);
-  if (k0 === "hot" || k0 === "vhot") { cw.cool = 12; cw.cell.classList.add("cool"); }
-  if (k === "shower") { cw.wet = 3; cw.cell.classList.add("wet"); }
-  G.score += pts; LAB.setScore(G.score);
-  let ok = G.exp && is.okx ? is.okx : is.ok;
-  if (k0 === "vhot") ok = k === "mist" ? "きりが かわく ときに {熱|ねつ}を うばって {牛舎|ぎゅうしゃ}が すずしく！" : "{体|からだ}を ぬらして {風|かぜ}で かわかすと よく ひえる！";
-  say(R_(ok), "ok"); LAB.sfx("ok");
-  clearIss(cw);
+  if (G.done) { G.day++; if (G.day >= G.lv.days) return end(); return newDay(); }
+  G.done = true;
+  const sc = G.sc, thi = thiOf(sc.t, sc.h), ef = effect(G.sel, sc), pct = milkPct(thi, ef.r), bs = best(sc);
+  G.score += Math.round(pct); G.bestSum += Math.round(bs.p); LAB.setScore(G.score);
+  G.el.querySelectorAll(".op").forEach(b => {
+    const k = b.dataset.k, o = ef.out[k];
+    b.classList.remove("on");
+    if (o) { b.classList.add(o.ok ? "ok" : "ng"); b.querySelector("small").innerHTML = (o.ok ? "◯ " : "△ ") + T(o.e, o.n); }
+    else b.classList.add("off");
+  });
+  drawBarn(thi - ef.r - 68 > 4, pct);
+  const good = pct >= bs.p - 1.5;
+  const bestTx = bs.ks.map(k => OPT[k].ic).join(" ");
+  say(good ? T(`ばっちり！ ぎゅうにゅうは いつもの ${Math.round(pct)}%`, `ベストの {組|く}み{合|あ}わせ！ {乳量|にゅうりょう}は いつもの ${Math.round(pct)}%`) :
+    T(`ぎゅうにゅうが ${Math.round(pct)}%に へった… いちばん いいのは ${bestTx}`, `{乳量|にゅうりょう}が ${Math.round(pct)}%に {減|へ}った…　ベストは ${bestTx}（${Math.round(bs.p)}%）`), good ? "ok" : "ng");
+  LAB.sfx(good ? "ok" : "ng");
+  G.el.querySelector(".go").innerHTML = G.day + 1 >= G.lv.days ? T("けっかを みる ▶", "{結果|けっか}を {見|み}る ▶") : T("つぎの ひへ ▶", "つぎの {日|ひ}へ ▶");
 }
 function end() {
-  if (!G || G.over) return;
-  G.over = true; cancelAnimationFrame(G.raf);
-  const g = G, total = g.score;
-  const stars = g.fails === 0 && total > 0 ? 3 : g.fails <= 2 ? 2 : g.fails <= 5 ? 1 : 0;
-  const message = stars === 3 ? R_(g.kj ? "{暑|あつ}さに {負|ま}けない {牛舎|ぎゅうしゃ}！ {名人|めいじん}！" : "あつさに まけない ぎゅうしゃ！ めいじん！")
-    : stars >= 2 ? R_(g.kj ? "よく がんばった！" : "よく がんばった！") : R_(g.kj ? "{夏|なつ}の {牛|うし}は {大変|たいへん}…もう{一回|いっかい}！" : "なつの うしは たいへん… もういっかい！");
-  const detail = R_(g.kj ? `しぼった {牛乳|ぎゅうにゅう}：<b>${g.milk}</b> kg ／ ざんねん：${g.fails}{回|かい}` : `しぼった ぎゅうにゅう：<b>${g.milk}</b> kg ／ ざんねん：${g.fails}かい`);
-  LAB.finish({ score: total, stars, message, detail });
+  const g = G, ratio = g.score / g.bestSum;
+  const stars = ratio >= .985 ? 3 : ratio >= .93 ? 2 : ratio >= .85 ? 1 : 0;
+  const message = stars === 3 ? T("あつさ たいさくの めいじん！", "{暑|あつ}さ{対策|たいさく}の {名人|めいじん}！") : stars ? T("よく かんがえたね！", "よく {考|かんが}えたね！") : T("もういっかい やってみよう！", "{天気|てんき}を よく {見|み}て、もう{一回|いっかい}！");
+  LAB.finish({ score: g.score, stars, message, detail: T(`ぎゅうにゅうの りょう：<b>${g.score}</b>`, `${g.lv.days}{日間|にちかん}の {乳量|にゅうりょう}：{合計|ごうけい} <b>${g.score}</b>（ベストは ${g.bestSum}）`) });
 }
 LAB.init({
   id: "ushi", title: "うしを あつさから まもれ！", lab: "", icon: "🐄", color: "#0288d1",
-  how: ["{牛|うし}に「こまりごと」が {出|で}るよ。<b>{牛|うし}を タッチ</b>して、{合|あ}う <b>{道具|どうぐ}</b>を タッチ！",
-        "{上|うえ}の <b>THI</b>（{暑|あつ}さの めやす）が {上|あ}がると、こまりごとが ふえるよ",
-        "60{秒|びょう}で たくさん {牛乳|ぎゅうにゅう}を しぼろう！"].map(R_),
+  how: ["{夏|なつ}の {牛舎|ぎゅうしゃ}。その {日|ひ}の {天気|てんき}を {見|み}て、<b>{暑|あつ}さ{対策|たいさく}</b>を {選|えら}ぼう（{時間|じかん}{制限|せいげん}なし）",
+        "{牛|うし}が すずしく すごせると、{牛乳|ぎゅうにゅう}が たくさん とれるよ",
+        "{同|おな}じ {対策|たいさく}でも、{湿度|しつど}や {日|ひ}ざしで ききめが {変|か}わる。{理由|りゆう}を {考|かんが}えよう！"].map(R_),
   tips: ["{牛|うし}は {暑|あつ}さが にがて。{暑|あつ}いと えさを {食|た}べなくなり、{牛乳|ぎゅうにゅう}が {減|へ}ってしまうよ。",
-         "{気温|きおん}と {湿度|しつど}から {計算|けいさん}する「THI」で、{牛|うし}の {暑|あつ}さを {見|み}える{化|か}しているよ。",
+         "{気温|きおん}と {湿度|しつど}から {計算|けいさん}する「THI」で、{牛|うし}の {感|かん}じる {暑|あつ}さを {見|み}える{化|か}しているよ。",
          "{風速|ふうそく} 2m/{秒|びょう}の {風|かぜ}で、{牛|うし}の {体感温度|たいかんおんど}は {約|やく}8℃ {下|さ}がると いわれているよ。",
-         "{毛|け}が {短|みじか}い「SLICK（スリック）{牛|ぎゅう}」は、{体|からだ}の {表面|ひょうめん}から {熱|ねつ}を {逃|に}がしやすく、{暑|あつ}さに {強|つよ}いと {期待|きたい}されているよ。",
-         "きり（{細霧|さいむ}）は {湿度|しつど}が {高|たか}い {日|ひ}には かわかず、かえって むしあつく なることが あるよ。"].map(R_),
+         "{毛|け}が {短|みじか}い「SLICK（スリック）{牛|ぎゅう}」は、{暑|あつ}さに {強|つよ}い {牛|うし}として {研究|けんきゅう}されているよ。",
+         "{霧|きり}（{細霧|さいむ}）は {湿度|しつど}が {高|たか}い {日|ひ}には かわかず、かえって むし{暑|あつ}く なることが あるよ。"].map(R_),
   onStart
 });
 </script></body></html>

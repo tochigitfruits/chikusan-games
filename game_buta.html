@@ -8,6 +8,7 @@
 .pen.sensor{background:repeating-linear-gradient(90deg,#263238 0 2px,#37474f 2px 60px)}
 .pig{position:absolute;width:var(--pw);aspect-ratio:200/122;transition:left 2.2s ease-in-out,top 2.2s ease-in-out;cursor:pointer}
 .pig svg{width:100%;height:100%;display:block;transition:transform .3s}
+.pig *{pointer-events:none}
 .pig.flip svg{transform:scaleX(-1)}
 .pig.sleep svg{transform:rotate(8deg) translateY(10%)}
 .pig.sel{filter:drop-shadow(0 0 .35em #ff6f00) drop-shadow(0 0 .2em #ff6f00)}
@@ -42,11 +43,12 @@
 <script>
 "use strict";
 const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+/* 時間内に 見回る ゲーム。レベルが 上がっても 豚の 数や いそがしさは ほぼ 同じで、「見分けの むずかしさ」が 上がる */
 const LV = {
-  easy:   { pigs: 6,  iss: ["fever", "cold", "hot"], sign: "big", grace: 11, every: 4.2, maxSim: 2, unit: 50, pen: 0, hint: true },
-  normal: { pigs: 8,  iss: ["fever", "cold", "hot", "diarrhea", "tail"], sign: "big", grace: 9, every: 3.6, maxSim: 3, unit: 45, pen: 15 },
-  hard:   { pigs: 10, iss: ["fever", "cold", "hot", "diarrhea", "tail", "cough"], sign: "subtle", grace: 8, every: 3.1, maxSim: 4, unit: 40, pen: 20, sensor: true },
-  super:  { pigs: 12, iss: ["fever", "cold", "hot", "diarrhea", "tail", "cough"], sign: "subtle", grace: 7, every: 2.7, maxSim: 4, unit: 40, pen: 25, sensor: true, sleepers: true }
+  easy:   { pigs: 6, iss: ["fever", "cold", "hot"], sign: "big", grace: 12, every: 4.5, maxSim: 2, unit: 50, pen: 0, hint: true },
+  normal: { pigs: 8, iss: ["fever", "cold", "hot", "diarrhea", "tail"], sign: "big", grace: 12, every: 4.5, maxSim: 2, unit: 50, pen: 10 },
+  hard:   { pigs: 8, iss: ["fever", "cold", "hot", "diarrhea", "tail", "cough"], sign: "subtle", grace: 13, every: 4.5, maxSim: 2, unit: 50, pen: 10, sensor: true },
+  super:  { pigs: 8, iss: ["fever", "cold", "hot", "diarrhea", "tail", "cough"], sign: "subtle", grace: 13, every: 4.5, maxSim: 2, unit: 50, pen: 15, sensor: true, sleepers: true }
 };
 const ACT = {
   vet:  { ic: "🩺", c: "#d81b60", e: "じゅういさん", n: "{獣医|じゅうい}さんに {連絡|れんらく}", x: "{獣医師|じゅういし}に {連絡|れんらく}・{隔離|かくり}" },
@@ -125,7 +127,7 @@ function drawPig(p) {
     `<span class="tg ${tcls}">${p.temp.toFixed(1)}℃ ・ 🍽${p.eat}%</span>`;
   p.d.classList.toggle("sleep", p.sleep || p.iss === "fever");
 }
-function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = t; m.className = "msg" + (cls ? " " + cls : ""); }
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = "<span>" + t + "</span>"; m.className = "msg" + (cls ? " " + cls : ""); }
 function loop(now) {
   if (!G || G.over) return;
   const dt = Math.min(.1, (now - G.last) / 1000); G.last = now;
@@ -207,7 +209,7 @@ function end() {
 LAB.init({
   id: "buta", title: "ぶたさん けんこう パトロール", lab: "", icon: "🐖", color: "#e57373",
   how: ["{豚舎|とんしゃ}を {見|み}まわって、<b>{具合|ぐあい}の わるい {豚|ぶた}</b>を タッチ → {合|あ}う <b>{対応|たいおう}</b>を タッチ！",
-        "ほうっておくと「{見落|みお}とし」に なるよ。{元気|げんき}な {豚|ぶた}に {手当|てあ}ては いらないよ",
+        "60{秒|びょう}の {見回|みまわ}り。レベルが {上|あ}がっても {豚|ぶた}の {数|かず}は {同|おな}じで、{見分|みわ}けが むずかしく なるよ",
         "ハード{以上|いじょう}は しるしが わかりにくい。<b>センサー</b>で {体温|たいおん}と {食|た}べた {量|りょう}を チェック！"].map(R_),
   tips: ["{豚|ぶた}の {平熱|へいねつ}は 39℃{前後|ぜんご}。40℃{以上|いじょう}の {熱|ねつ}や {食欲|しょくよく}が ない ときは {病気|びょうき}の サインかも。",
          "{生|う}まれたばかりの {子豚|こぶた}は {寒|さむ}さに {弱|よわ}く、30℃{前後|ぜんご}の あたたかさが {必要|ひつよう}。ヒーターで あたためるよ。",

@@ -15,6 +15,9 @@
 .cd .fr .pic svg{width:92%;height:100%}
 .cd .fr .nm{flex:0 0 auto}
 .cd .fr.txt{font-size:max(calc(var(--u)*1.75),10px);background:#fffde7;border-color:#f9a825;justify-content:center}
+.cd .fr.ft{background:#fffde7;border-color:#f9a825;font-size:max(calc(var(--u)*1.55),9.5px)}
+.cd .fr.ft .pic{flex:0 0 38%}
+.cd *{pointer-events:none}
 .cd.got .fr{border-color:#ff8f00;box-shadow:inset 0 0 0 3px #ffe082}
 .cd.got{animation:labpop .3s}
 .msg{flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
@@ -52,11 +55,12 @@ const ITEMS = [
   { id: "corn",     nm: "{飼料用|しりょうよう}トウモロコシ", nmE: "えさの とうもろこし", art: () => "🌽", e: "くきも はも まるごと うしの えさに", n: "{茎|くき}や{葉|は}ごと {発酵|はっこう}させて サイレージに" },
   { id: "wcs",      nm: "{稲|いね}WCS", nmE: "いね WCS", art: riceArt, e: "いねを まるごと ラップした うしの えさ", n: "{稲|いね}を まるごと {発酵|はっこう}させた {牛|うし}の えさ（{田|た}んぼを {活用|かつよう}）" }
 ];
+/* どの カードにも 絵が ある。ペアは「絵＋名前」と「絵＋特ちょう」（イージーは 同じ カード 2まい）。時間制限なし */
 const LV = {
-  easy:   { pairs: 4,  mode: "same", time: 60,  cols: 4, rows: 2, pool: ["holstein", "jersey", "wagyu", "landrace", "duroc", "berkshire", "grass", "corn"] },
-  normal: { pairs: 6,  mode: "pic",  time: 75,  cols: 4, rows: 3, pool: ["holstein", "jersey", "wagyu", "landrace", "yorkshire", "duroc", "berkshire", "grass", "corn", "wcs"] },   // 絵が にている F1・SLICK・三元豚は 入れない
-  hard:   { pairs: 8,  mode: "feat", time: 90,  cols: 4, rows: 4 },
-  super:  { pairs: 10, mode: "feat", time: 110, cols: 5, rows: 4, noArt: true }
+  easy:   { pairs: 4,  mode: "same", cols: 4, rows: 2, pool: ["holstein", "jersey", "wagyu", "landrace", "duroc", "berkshire", "grass", "corn"] },
+  normal: { pairs: 6,  mode: "same", cols: 4, rows: 3 },
+  hard:   { pairs: 8,  mode: "feat", cols: 4, rows: 4 },
+  super:  { pairs: 10, mode: "feat", cols: 5, rows: 4 }
 };
 let G = null;
 const nmOf = it => G.kj ? R_(it.nm) : (it.nmE || it.nm);
@@ -68,29 +72,20 @@ function onStart(level) {
   const pool = lv.pool ? ITEMS.filter(i => lv.pool.includes(i.id)) : ITEMS;
   const picks = LAB.shuffle(pool).slice(0, lv.pairs);
   const cards = [];
-  for (const it of picks) {
-    if (lv.mode === "same") { cards.push({ it, side: "a" }, { it, side: "a" }); }
-    else if (lv.mode === "pic") { cards.push({ it, side: "pic" }, { it, side: "name" }); }
-    else { cards.push({ it, side: lv.noArt ? "name" : "picname" }, { it, side: "feat" }); }
-  }
+  for (const it of picks) cards.push({ it, side: "name" }, { it, side: lv.mode === "same" ? "name" : "feat" });
   const el = LAB.el(`<div class="game"><div class="board" style="--cols:${lv.cols};--rows:${lv.rows}"></div><div class="msg"></div></div>`);
   LAB.stage.append(el); G.el = el;
   const board = el.querySelector(".board");
   for (const c of LAB.shuffle(cards)) {
-    let face;
-    if (c.side === "a" || c.side === "picname") face = `<div class="fc fr"><div class="pic">${c.it.art()}</div><div class="nm"><span>${nmOf(c.it)}</span></div></div>`;
-    else if (c.side === "pic") face = `<div class="fc fr"><div class="pic">${c.it.art()}</div></div>`;
-    else if (c.side === "name") face = `<div class="fc fr txt" style="font-size:max(calc(var(--u)*2.4),12px)"><span>${nmOf(c.it)}</span></div>`;
-    else face = `<div class="fc fr txt"><span>${ftOf(c.it)}</span></div>`;
+    const face = `<div class="fc fr${c.side === "feat" ? " ft" : ""}"><div class="pic">${c.it.art()}</div><div class="nm"><span>${c.side === "feat" ? ftOf(c.it) : nmOf(c.it)}</span></div></div>`;
     c.d = LAB.el(`<div class="cd"><div class="in"><div class="fc bk">🐄</div>${face}</div></div>`);
     c.d.addEventListener("click", () => flip(c));
     board.append(c.d);
   }
-  say(R_(lv.mode === "same" ? "おなじ え の カードを 2まい さがそう！" : lv.mode === "pic" ? (G.kj ? "{絵|え}と {名前|なまえ}の ペアを {探|さが}そう！" : "えと なまえの ペアを さがそう！") : "{名前|なまえ}と {特|とく}ちょうの ペアを {探|さが}そう！"));
+  say(R_(lv.mode === "same" ? (G.kj ? "{同|おな}じ カードを 2まい {探|さが}そう！" : "おなじ カードを 2まい さがそう！") : "{同|おな}じ {絵|え}の「{名前|なまえ}」と「{特|とく}ちょう」の ペアを {探|さが}そう！"));
   LAB.setInfo(`0 / ${lv.pairs} ペア`);
-  G.tm = LAB.timer(lv.time, null, () => end(false));
 }
-function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = t; m.className = "msg" + (cls ? " " + cls : ""); }
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = "<span>" + t + "</span>"; m.className = "msg" + (cls ? " " + cls : ""); }
 function flip(c) {
   if (!G || G.over || G.lock || c.d.classList.contains("open") || c.d.classList.contains("got")) return;
   LAB.sfx("tap");
@@ -119,13 +114,13 @@ function end(clear) {
   let bonus = 0;
   if (clear) { bonus = Math.max(0, 300 - g.miss * 15); g.score += bonus; }
   const stars = clear && g.miss <= g.lv.pairs ? 3 : clear ? 2 : g.got >= g.lv.pairs / 2 ? 1 : 0;
-  const message = R_(clear ? (stars === 3 ? (g.kj ? "ぜんぶ そろった！ {家畜|かちく}はかせ！" : "ぜんぶ そろった！ はかせ！") : "ぜんぶ そろった！") : (g.kj ? "{時間|じかん}{切|ぎ}れ！ もう{一回|いっかい}！" : "じかんぎれ！ もういっかい！"));
+  clear = true; const message = R_(clear ? (stars === 3 ? (g.kj ? "ぜんぶ そろった！ {家畜|かちく}はかせ！" : "ぜんぶ そろった！ はかせ！") : "ぜんぶ そろった！") : (g.kj ? "{時間|じかん}{切|ぎ}れ！ もう{一回|いっかい}！" : "じかんぎれ！ もういっかい！"));
   LAB.finish({ score: g.score, stars, message, detail: R_(g.kj ? `そろえた ペア：<b>${g.got}</b> ／ まちがい：${g.miss}{回|かい}${bonus ? ` ／ ボーナス +${bonus}` : ""}` : `そろえた ペア：<b>${g.got}</b>`) });
 }
 LAB.init({
   id: "pairs", title: "うし・ぶた しんけいすいじゃく", lab: "", icon: "🃏", color: "#2e7d32",
   how: ["カードを 2まい めくって、<b>ペア</b>を {探|さが}そう",
-        "イージーは {同|おな}じ {絵|え}、ノーマルは {絵|え}と {名前|なまえ}、ハード{以上|いじょう}は {名前|なまえ}と {特|とく}ちょうの ペア",
+        "ハード{以上|いじょう}は、{絵|え}と {名前|なまえ}の カードと、{絵|え}と {特|とく}ちょうの カードが ペア（{時間|じかん}{制限|せいげん}なし）",
         "{牛|うし}・{豚|ぶた}・えさの {作物|さくもつ}の なかまを おぼえよう！"].map(R_),
   tips: ["{牛乳|ぎゅうにゅう}を とる {牛|うし}を「{乳牛|にゅうぎゅう}」、お{肉|にく}に なる {牛|うし}を「{肉牛|にくうし}」というよ。",
          "{豚|ぶた}は、いくつかの {品種|ひんしゅ}を かけあわせて、{育|そだ}てやすく おいしい {豚|ぶた}を つくることが {多|おお}いよ。",
