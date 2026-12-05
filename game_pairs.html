@@ -9,10 +9,11 @@
 .cd.open .in,.cd.got .in{transform:rotateY(180deg)}
 .cd .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--u)*1.6);border:4px solid #2e7d32;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;padding:.2em;text-align:center;font-weight:900;line-height:1.45}
-.cd .bk{background:repeating-linear-gradient(45deg,#66bb6a 0 10px,#43a047 10px 20px);color:#fff;font-size:calc(var(--u)*5)}
+.cd .bk{background:#2e7d32 url(img/pairs/back.webp) center/cover no-repeat;color:#fff;font-size:calc(var(--u)*5)}
 .cd .fr{transform:rotateY(180deg);background:#fff;font-size:max(calc(var(--u)*1.9),10.5px)}
 .cd .fr .pic{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*6);line-height:1}
 .cd .fr .pic svg{width:92%;height:100%}
+.cd .fr .pic img{max-width:96%;max-height:100%;object-fit:contain;display:block}
 .cd .fr .nm{flex:0 0 auto}
 .cd .fr.txt{font-size:max(calc(var(--u)*1.75),10px);background:#fffde7;border-color:#f9a825;justify-content:center}
 .cd .fr.ft{background:#fffde7;border-color:#f9a825;font-size:max(calc(var(--u)*1.55),9.5px)}
@@ -41,19 +42,19 @@ function riceArt() {
 }
 /* ペアの なかま。f＝特ちょう（e：ひらがな、n：ふりがなつき） */
 const ITEMS = [
-  { id: "holstein", nm: "ホルスタイン", art: () => ART.cow({ kind: "holstein", noTag: true }), e: "しろくろ もよう。ぎゅうにゅうが たくさん とれる", n: "{白黒|しろくろ}もよう。{牛乳|ぎゅうにゅう}が たくさん とれる{乳牛|にゅうぎゅう}" },
-  { id: "jersey",   nm: "ジャージー", art: () => ART.cow({ kind: "jersey" }), e: "ちゃいろい うし。こい ぎゅうにゅう", n: "{茶色|ちゃいろ}の {乳牛|にゅうぎゅう}。{脂肪分|しぼうぶん}の {多|おお}い こい {牛乳|ぎゅうにゅう}" },
-  { id: "wagyu",    nm: "{黒毛和種|くろげわしゅ}", nmE: "くろげわしゅ", art: () => ART.cow({ kind: "wagyu" }), e: "くろい わぎゅう。しもふりの おにく", n: "{黒|くろ}い {和牛|わぎゅう}。サシ（{霜降|しもふ}り）が {入|はい}る" },
-  { id: "f1",       nm: "F1（{交雑種|こうざつしゅ}）", nmE: "F1（こうざつしゅ）", art: () => ART.cow({ kind: "f1" }), e: "わぎゅうの おとうさんと にゅうぎゅうの おかあさん", n: "{和牛|わぎゅう}の {父|ちち}と {乳牛|にゅうぎゅう}の {母|はは}から {生|う}まれる {肉牛|にくうし}" },
-  { id: "slick",    nm: "SLICK{牛|ぎゅう}", nmE: "スリックぎゅう", art: () => ART.cow({ kind: "holstein", slick: true, noTag: true }), e: "けが みじかくて あつさに つよい", n: "{毛|け}が {短|みじか}く、{暑|あつ}さに {強|つよ}いと {期待|きたい}される{乳牛|にゅうぎゅう}" },
-  { id: "landrace", nm: "ランドレース", art: () => ART.pig({ kind: "landrace" }), e: "しろい ぶた。おおきな みみが まえに たれる", n: "{白|しろ}い{豚|ぶた}。{大|おお}きな {耳|みみ}が {前|まえ}に たれる" },
-  { id: "yorkshire",nm: "{大|だい}ヨークシャー", nmE: "だいヨークシャー", art: () => ART.pig({ kind: "yorkshire" }), e: "しろい ぶた。みみが ピンと たつ", n: "{白|しろ}い{豚|ぶた}。{耳|みみ}が ピンと {立|た}つ" },
-  { id: "duroc",    nm: "デュロック", art: () => ART.pig({ kind: "duroc" }), e: "あかちゃいろの ぶた", n: "{赤茶色|あかちゃいろ}の {豚|ぶた}。{肉|にく}の {味|あじ}が よい" },
-  { id: "berkshire",nm: "バークシャー", art: () => ART.pig({ kind: "berkshire" }), e: "くろぶた。はなさき・あしさきが しろい", n: "「{黒豚|くろぶた}」。{鼻先|はなさき}・{足先|あしさき}・しっぽの {先|さき}が {白|しろ}い" },
-  { id: "lwd",      nm: "{三元豚|さんげんとん}", nmE: "さんげんとん", art: () => ART.pig({ kind: "lw" }), e: "3つの しゅるいを かけあわせた ぶた", n: "3つの {品種|ひんしゅ}を かけあわせた {豚|ぶた}（LWD など）" },
-  { id: "grass",    nm: "{牧草|ぼくそう}", nmE: "ぼくそう", art: grassArt, e: "うしの ごはんに なる くさ", n: "イタリアンライグラスなど、{牛|うし}が {食|た}べる {草|くさ}" },
-  { id: "corn",     nm: "{飼料用|しりょうよう}トウモロコシ", nmE: "えさの とうもろこし", art: () => "🌽", e: "くきも はも まるごと うしの えさに", n: "{茎|くき}や{葉|は}ごと {発酵|はっこう}させて サイレージに" },
-  { id: "wcs",      nm: "{稲|いね}WCS", nmE: "いね WCS", art: riceArt, e: "いねを まるごと ラップした うしの えさ", n: "{稲|いね}を まるごと {発酵|はっこう}させた {牛|うし}の えさ（{田|た}んぼを {活用|かつよう}）" }
+  { id: "holstein", nm: "ホルスタイン", art: () => IMG("holstein"), e: "しろくろ もよう。ぎゅうにゅうが たくさん とれる", n: "{白黒|しろくろ}もよう。{牛乳|ぎゅうにゅう}が たくさん とれる{乳牛|にゅうぎゅう}" },
+  { id: "jersey",   nm: "ジャージー", art: () => IMG("jersey"), e: "ちゃいろい うし。こい ぎゅうにゅう", n: "{茶色|ちゃいろ}の {乳牛|にゅうぎゅう}。{脂肪分|しぼうぶん}の {多|おお}い こい {牛乳|ぎゅうにゅう}" },
+  { id: "wagyu",    nm: "{黒毛和種|くろげわしゅ}", nmE: "くろげわしゅ", art: () => IMG("wagyu"), e: "くろい わぎゅう。しもふりの おにく", n: "{黒|くろ}い {和牛|わぎゅう}。サシ（{霜降|しもふ}り）が {入|はい}る" },
+  { id: "f1",       nm: "F1（{交雑種|こうざつしゅ}）", nmE: "F1（こうざつしゅ）", art: () => IMG("f1"), e: "わぎゅうの おとうさんと にゅうぎゅうの おかあさん", n: "{和牛|わぎゅう}の {父|ちち}と {乳牛|にゅうぎゅう}の {母|はは}から {生|う}まれる {肉牛|にくうし}" },
+  { id: "slick",    nm: "SLICK{牛|ぎゅう}", nmE: "スリックぎゅう", art: () => IMG("slick"), e: "けが みじかくて あつさに つよい", n: "{毛|け}が {短|みじか}く、{暑|あつ}さに {強|つよ}いと {期待|きたい}される{乳牛|にゅうぎゅう}" },
+  { id: "landrace", nm: "ランドレース", art: () => IMG("landrace"), e: "しろい ぶた。おおきな みみが まえに たれる", n: "{白|しろ}い{豚|ぶた}。{大|おお}きな {耳|みみ}が {前|まえ}に たれる" },
+  { id: "yorkshire",nm: "{大|だい}ヨークシャー", nmE: "だいヨークシャー", art: () => IMG("yorkshire"), e: "しろい ぶた。みみが ピンと たつ", n: "{白|しろ}い{豚|ぶた}。{耳|みみ}が ピンと {立|た}つ" },
+  { id: "duroc",    nm: "デュロック", art: () => IMG("duroc"), e: "あかちゃいろの ぶた", n: "{赤茶色|あかちゃいろ}の {豚|ぶた}。{肉|にく}の {味|あじ}が よい" },
+  { id: "berkshire",nm: "バークシャー", art: () => IMG("berkshire"), e: "くろぶた。はなさき・あしさきが しろい", n: "「{黒豚|くろぶた}」。{鼻先|はなさき}・{足先|あしさき}・しっぽの {先|さき}が {白|しろ}い" },
+  { id: "lwd",      nm: "{三元豚|さんげんとん}", nmE: "さんげんとん", art: () => IMG("lwd"), e: "3つの しゅるいを かけあわせた ぶた", n: "3つの {品種|ひんしゅ}を かけあわせた {豚|ぶた}（LWD など）" },
+  { id: "grass",    nm: "{牧草|ぼくそう}", nmE: "ぼくそう", art: () => IMG("grass"), e: "うしの ごはんに なる くさ", n: "イタリアンライグラスなど、{牛|うし}が {食|た}べる {草|くさ}" },
+  { id: "corn",     nm: "{飼料用|しりょうよう}トウモロコシ", nmE: "えさの とうもろこし", art: () => IMG("corn"), e: "くきも はも まるごと うしの えさに", n: "{茎|くき}や{葉|は}ごと {発酵|はっこう}させて サイレージに" },
+  { id: "wcs",      nm: "{稲|いね}WCS", nmE: "いね WCS", art: () => IMG("wcs"), e: "いねを まるごと ラップした うしの えさ", n: "{稲|いね}を まるごと {発酵|はっこう}させた {牛|うし}の えさ（{田|た}んぼを {活用|かつよう}）" }
 ];
 /* どの カードにも 絵が ある。ペアは「絵＋名前」と「絵＋特ちょう」（イージーは 同じ カード 2まい）。時間制限なし */
 const LV = {
@@ -66,6 +67,9 @@ let G = null;
 const nmOf = it => G.kj ? R_(it.nm) : (it.nmE || it.nm);
 const ftOf = it => G.kj ? R_(it.n) : it.e;
 
+const IMG = id => `<img src="img/pairs/${id}.webp" alt="" draggable="false">`;
+// 画像を先読み
+for (const id of ["back", ...ITEMS.map(i => i.id)]) { new Image().src = `img/pairs/${id}.webp`; }
 function onStart(level) {
   const lv = LV[level];
   G = { level, lv, kj: LAB.kanji, exp: LAB.expert, score: 0, got: 0, miss: 0, open: [], lock: false };
@@ -78,7 +82,7 @@ function onStart(level) {
   const board = el.querySelector(".board");
   for (const c of LAB.shuffle(cards)) {
     const face = `<div class="fc fr${c.side === "feat" ? " ft" : ""}"><div class="pic">${c.it.art()}</div><div class="nm"><span>${c.side === "feat" ? ftOf(c.it) : nmOf(c.it)}</span></div></div>`;
-    c.d = LAB.el(`<div class="cd"><div class="in"><div class="fc bk">🐄</div>${face}</div></div>`);
+    c.d = LAB.el(`<div class="cd"><div class="in"><div class="fc bk"></div>${face}</div></div>`);
     c.d.addEventListener("click", () => flip(c));
     board.append(c.d);
   }
