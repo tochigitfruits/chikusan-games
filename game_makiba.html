@@ -56,7 +56,7 @@
 const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* 畑の 大きさ（なぞる 画面の マス目） */
-const SZ = { s: [7, 5], m: [10, 6], l: [13, 7] };
+const SZ = { s: [6, 4], m: [8, 5], l: [11, 6] };
 const SZN = { s: "{狭|せま}い", m: "ふつうの", l: "{広|ひろ}い" };
 /* 作物。y＝1回に とれる 量の めやす */
 const CR = {
@@ -79,21 +79,19 @@ function sowInfo(t, m) {
   if (t === "corn") return { ok: false, why: [6, 7, 8].includes(m) ? "まくのが {遅|おそ}すぎて、8{月|がつ}までに {実|み}が {入|はい}らない" : "{寒|さむ}くて {芽|め}が {出|で}ない（{冬|ふゆ}に {枯|か}れる）" };
   return { ok: false, why: t === "ir" ? "{夏|なつ}は {暑|あつ}くて {芽|め}が {育|そだ}たない" : "{夏|なつ}は {暑|あつ}くて {根|ね}づかない" };
 }
-/* スーパーハードの 機械セット */
+/* スーパーハードの 機械セット。w＝作業幅（半分）、v＝速さ、om＝小回り、baleN＝ロール1個ぶんの 草 */
 const SETS = {
-  small: { ic: "🚜", n: "{小型|こがた}セット", d: "{小型|こがた}トラクタ・モア・{小|こ}ロール（{直径|ちょっけい}0.9m）", r: .85, bale: 5, big: false, extra: { s: 0, m: 0, l: 1 },
-           slow: { l: "{広|ひろ}い {畑|はたけ}に {小|ちい}さい {機械|きかい}。{何往復|なんおうふく}も して {時間|じかん}が かかった（{作業|さぎょう}+1）" } },
-  big:   { ic: "🚛", n: "{大型|おおがた}セット", d: "{大型|おおがた}トラクタ・ディスクモア・{大|おお}ロール（{直径|ちょっけい}1.2m）", r: 1.3, bale: 10, big: true, extra: { s: 1, m: 0, l: 0 },
-           slow: { s: "{狭|せま}い {畑|はたけ}で {大型機|おおがたき}は {曲|ま}がりにくい。{時間|じかん}が かかった（{作業|さぎょう}+1）" } },
-  corn:  { ic: "🌽", n: "トウモロコシセット", d: "コーンハーベスタ・{細断型|さいだんがた}ロールベーラ", r: 1, bale: 6, big: false, extra: { s: 0, m: 0, l: 1 },
-           slow: { l: "{広|ひろ}い {畑|はたけ}で {時間|じかん}が かかった（{作業|さぎょう}+1）" } }
+  small: { ic: "🚜", n: "{小型|こがた}セット", d: "{小回|こまわ}りが きく。{作業幅|さぎょうはば}は せまい。{小|こ}ロール（{直径|ちょっけい}0.9m）", w: .7, v: 4.5, om: 4.5, baleN: 5, big: false },
+  big:   { ic: "🚛", n: "{大型|おおがた}セット", d: "{作業幅|さぎょうはば}が {広|ひろ}く {速|はや}い。{小回|こまわ}りが きかない。{大|おお}ロール（{直径|ちょっけい}1.2m）", w: 1.3, v: 5.5, om: 2, stall: true, baleN: 12, big: true },
+  corn:  { ic: "🌽", n: "トウモロコシセット", d: "コーンハーベスタ・{細断型|さいだんがた}ロールベーラ", w: .9, v: 5, om: 3.5, baleN: 6, big: false }
 };
 const LV = {
-  easy:   { months: [5, 6, 7, 8], fields: ["m", "m"], pre: [{ type: "ir", ready: 5, y: 4 }], crops: ["ir", "corn"], labor: 0, fert: false, r: 1.7, thr: .7, auto: true, carry: false, hint: true, tips: true },
-  normal: { months: [9, 10, 3, 4, 5, 6, 7, 8], fields: ["m", "m", "m"], crops: ["ir", "og", "corn"], labor: 5, fert: "soft", r: 1.15, thr: .88, carry: true, hint: true, tips: true },
-  hard:   { months: [9, 10, 3, 4, 5, 6, 7, 8], fields: ["m", "m", "m", "m"], crops: ["ir", "og", "corn"], labor: 5, fert: "hard", rain: true, early: true, r: .95, thr: .9, carry: true, baler: true },
-  super:  { months: [9, 10, 3, 4, 5, 6, 7, 8], fields: ["s", "m", "l", "l"], crops: ["ir", "og", "corn"], labor: 5, fert: "hard", rain: true, early: true, thr: .9, carry: true, mach: true, hide: true }
+  easy:   { months: [5, 6, 7, 8], fields: ["m", "m"], pre: [{ type: "ir", ready: 5, y: 4 }], crops: ["ir", "corn"], labor: 0, fert: false, w: 1.15, om: 5, tf: 2.4, auto: true, carry: false, hint: true, tips: true },
+  normal: { months: [9, 10, 3, 4, 5, 6, 7, 8], fields: ["m", "m", "m"], crops: ["ir", "og", "corn"], labor: 5, fert: "soft", w: .95, om: 4.5, tf: 1.8, zone: .7, carry: true, hint: true, tips: true },
+  hard:   { months: [9, 10, 3, 4, 5, 6, 7, 8], fields: ["m", "m", "m", "m"], crops: ["ir", "og", "corn"], labor: 5, fert: "hard", rain: true, early: true, w: .8, om: 4, tf: 1.5, zone: .8, rocks: 2, crows: true, carry: true, baler: true },
+  super:  { months: [9, 10, 3, 4, 5, 6, 7, 8], fields: ["s", "m", "l", "l"], crops: ["ir", "og", "corn"], labor: 5, fert: "hard", rain: true, early: true, w: .8, om: 4, tf: 1.5, zone: .8, rocks: 3, crows: true, carry: true, mach: true, hide: true }
 };
+const stdM = () => ({ w: G.lv.w, v: 5, om: G.lv.om, baleN: 6, big: false });
 const TIPS = {
   9: "{秋|あき}。{牧草|ぼくそう}の {種|たね}まきの {時期|じき}", 10: "{秋|あき}の おわり。まだ まけるが、{遅|おそ}いと {冬|ふゆ}に {弱|よわ}い",
   3: "{春|はる}。{冬|ふゆ}を こした {牧草|ぼくそう}に {肥料|ひりょう}（{追肥|ついひ}）を", 4: "{春|はる}。トウモロコシを まける {時期|じき}",
@@ -152,7 +150,7 @@ function status(f) {
   const c = f.crop, lv = G.lv;
   if (!c) return [T("あき", "{空|あ}き（なにも {植|う}えて いない）"), ""];
   const nm = T(CR[c.type].e, CR[c.type].n), d = dOf(c);
-  const fz = lv.fert ? (c.fert ? " ✅" + T("ひりょう", "{肥料|ひりょう}") : " ⚠️" + T("ひりょう ぎれ", "{肥料|ひりょう}{切|ぎ}れ")) : "";
+  const fz = lv.fert ? (c.fert >= .7 ? " ✅" + T("ひりょう", "{肥料|ひりょう}") : " ⚠️" + T("ひりょう ぎれ", "{肥料|ひりょう}{切|ぎ}れ")) : "";
   if (d == null) return [nm + "：" + T("ことしは おわり", "{今季|こんき}の {刈|か}り{取|と}りは おわり"), ""];
   if (d < 0) return [nm + "：" + T("そだちちゅう", "{育|そだ}ち{中|ちゅう}") + (lv.hide ? "" : T(`（${c.ready}がつ）`, `（{刈|か}りどき ${c.ready}{月|がつ}）`)) + fz, ""];
   if (d === 0) return [nm + "：" + T("かりどき！", "{刈|か}りどき！（" + CR[c.type].stg + "）") + fz, "ripe"];
@@ -168,7 +166,7 @@ function render() {
   const box = e.querySelector(".fields"); box.innerHTML = "";
   for (const f of G.fields) {
     const [st, cls] = status(f), c = f.crop, d = dOf(c);
-    const canH = c && d != null && (d >= 0 || (lv.early && d === -1)), canF = lv.fert && c && !c.fert && c.ready;
+    const canH = c && d != null && (d >= 0 || (lv.early && d === -1)), canF = lv.fert && c && c.fert < .7 && c.ready;
     const hintH = lv.hint && c && d === 0, hintF = lv.hint && canF && d != null && d >= -1, hintS = lv.hint && !c && G.level === "easy" && m <= 5;
     const L = n => G.labor < n ? " disabled" : "";
     const card = LAB.el(`<div class="fld"><div class="art">${cardArt(f)}<span class="nm">${"ABCD"[f.i]}${lv.mach ? "：" + R_(SZN[f.size]) + T("はたけ", "{畑|はたけ}") : ""}</span></div>
@@ -187,11 +185,8 @@ function act(a, i) {
   const f = G.fields[i];
   if (a === "sow") return sowPick(f);
   if (a === "fert") {
-    G.busy = true; G.labor--;
-    return trace({ kind: "fert", f, r: 1.8, thr: .85, auto: true, title: T("ひりょうを まこう！ はたけを なぞってね", "{肥料|ひりょう}を まこう！ {畑|はたけ}を なぞってね") }, () => {
-      f.crop.fert = true; G.busy = false; render();
-      say(T("ひりょうを まいた！ くさが よく そだつよ", "{追肥|ついひ}した！ {刈|か}った {後|あと}や {冬|ふゆ}の {後|あと}は {肥料|ひりょう}が {切|き}れるので、{追肥|ついひ}で {量|りょう}が {増|ふ}える"), "ok");
-    });
+    G.labor--; f.crop.fert = 1; render(); LAB.sfx("ok");
+    return say(T("ひりょうを まいた！ くさが よく そだつよ", "{追肥|ついひ}した。{刈|か}った {後|あと}や {冬|ふゆ}の {後|あと}は {肥料|ひりょう}が {切|き}れるので、{追肥|ついひ}で {量|りょう}が {増|ふ}える"), "ok");
   }
   if (a === "cut") return cutStart(f);
 }
@@ -218,25 +213,21 @@ function sowPick(f) {
     G.labor--;
     if (!si.ok) { render(); say(R_(`${m}{月|がつ}に まいても {育|そだ}たない…　${si.why}`), "ng"); LAB.sfx("ng"); return; }
     G.busy = true;
-    trace({ kind: "sow", f, r: (lv.r || 1) * 1.25 + .2, thr: .85, auto: true, title: T("たねを まこう！ はたけを なぞってね", "{耕|たがや}して {堆肥|たいひ}と {種|たね}を まこう！ {畑|はたけ}を なぞってね") }, () => {
-      f.crop = { type: k, ready: si.ready, y: si.y, cuts: 0, fert: true };
+    drive({ mode: "cover", kind: "sow", f, M: stdM(), w: G.lv.w * 1.25, title: T("ひが くれるまでに たねを まこう！", "{日|ひ}が {暮|く}れるまでに {種|たね}を まこう！ まき{残|のこ}しは {芽|め}が {出|で}ない") }, (r) => {
+      f.crop = { type: k, ready: si.ready, y: si.y * (.3 + .7 * r.cov), cuts: 0, fert: true };
       G.busy = false; render();
-      say(T(`${CR[k].e}を まいた！`, `${R_(CR[k].n)}を まいた。` + (si.why ? R_(si.why) : (lv.hide ? "" : `{刈|か}りどきは ${si.ready}{月|がつ}`))), si.why ? "ng" : "ok");
+      say(T(`${CR[k].e}を まいた！（${Math.round(r.cov * 100)}%）`, `${R_(CR[k].n)}を まいた（まけた {面積|めんせき} ${Math.round(r.cov * 100)}%）。` + (si.why ? R_(si.why) : (lv.hide ? "" : `{刈|か}りどきは ${si.ready}{月|がつ}`))), si.why || r.cov < .8 ? "ng" : "ok");
     });
   });
 }
 function cutStart(f) {
   const lv = G.lv, c = f.crop, grass = CR[c.type].grass;
   if (lv.mach) {
-    return pickScreen(T("どの きかいで やる？", `{畑|はたけ}${"ABCD"[f.i]}（${R_(SZN[f.size])}{畑|はたけ}・${R_(CR[c.type].n)}）。どの {機械|きかい}セットで やる？`),
+    return pickScreen(`{畑|はたけ}${"ABCD"[f.i]}（${SZN[f.size]}{畑|はたけ}・${CR[c.type].n}）。どの {機械|きかい}セットで やる？`.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y)),
       Object.keys(SETS).map(k => ({ k, ic: SETS[k].ic, nm: R_(SETS[k].n), d: R_(SETS[k].d) })), (k) => {
-        const S = SETS[k];
         if (k === "corn" && grass) { G.labor--; render(); LAB.sfx("ng"); return say(R_("コーンハーベスタは {太|ふと}い {茎|くき}を {細|こま}かく {切|き}る {機械|きかい}。{牧草|ぼくそう}の {刈|か}り{取|と}りには {向|む}かない（{作業|さぎょう}−1）"), "ng"); }
         if (k !== "corn" && !grass) { G.labor--; render(); LAB.sfx("ng"); return say(R_("トウモロコシの {太|ふと}い {茎|くき}は {牧草用|ぼくそうよう}の ロールベーラでは {巻|ま}けない。{細|こま}かく {切|き}って {細断型|さいだんがた}で {固|かた}める（{作業|さぎょう}−1）"), "ng"); }
-        const cost = 2 + S.extra[f.size];
-        if (G.labor < cost) { LAB.sfx("ng"); return say(R_(`この {畑|はたけ}と {機械|きかい}だと {作業|さぎょう}が ${cost}{回|かい} {必要|ひつよう}。{今月|こんげつ}は {足|た}りない`), "ng"); }
-        G.labor -= cost;
-        harvest(f, S.r, S.bale, S.big, S.slow[f.size] ? R_(S.slow[f.size]) : "");
+        G.labor -= 2; harvest(f, SETS[k]);
       });
   }
   if (lv.baler && !grass) {
@@ -245,37 +236,42 @@ function cutStart(f) {
       { k: "c", ic: "🌽", nm: R_("{細断型|さいだんがた}ロールベーラ"), d: R_("{細|こま}かく {切|き}った ものを {詰|つ}めて {固|かた}める") }], (k) => {
         if (k === "g") { G.labor--; render(); LAB.sfx("ng"); return say(R_("トウモロコシの {太|ふと}い {茎|くき}は {牧草用|ぼくそうよう}では {巻|ま}けない！ {細|こま}かく {切|き}って {細断型|さいだんがた}で {固|かた}めるよ（{作業|さぎょう}−1）"), "ng"); }
         if (G.labor < 2) return say(R_("{作業|さぎょう}が {足|た}りない"), "ng");
-        G.labor -= 2; harvest(f, lv.r, 6, false, "");
+        G.labor -= 2; harvest(f, stdM());
       });
   }
   G.labor -= 2;
-  harvest(f, lv.r, grass ? 7 : 6, false, "");
+  harvest(f, stdM());
 }
-function harvest(f, r, baleN, big, slowMsg) {
-  const lv = G.lv, c = f.crop, grass = CR[c.type].grass;
+/* 刈り取り → ロールづくり → 運搬。それぞれ 日が くれるまでに できた ぶんだけ 収量に なる */
+function harvest(f, M) {
+  const lv = G.lv, c = f.crop, grass = CR[c.type].grass, R = {};
   G.busy = true; render();
-  const done = (cov, bales) => {
-    const go = () => finishCut(f, cov, slowMsg);
-    if (lv.carry && bales.length) carry({ f, bales, big }, go); else go();
+  const fin = () => finishCut(f, R);
+  const doCarry = (bales) => {
+    if (!lv.carry || !bales.length) return fin();
+    drive({ mode: "carry", f, M, bales, title: T("ロールを なやへ はこぼう！", lv.crows ? "ロールを {保管場所|ほかんばしょ}へ {運|はこ}ぼう！ カラスが とまった ロールは {先|さき}に（{近|ちか}づくと {逃|に}げる）" : "ロールに {近|ちか}づいて つかみ、{右|みぎ}の {保管場所|ほかんばしょ}へ {運|はこ}ぼう！") }, (r) => { R.carry = r.frac; fin(); });
   };
   if (grass) {
-    trace({ kind: "mow", f, r, thr: lv.thr, auto: lv.auto, title: T("くさを かろう！ ゆびで はたけを なぞってね", "{草|くさ}を {刈|か}ろう！ {指|ゆび}で {畑|はたけ}を なぞって ぜんぶ {刈|か}りとってね") }, (res1) => {
-      trace({ kind: "bale", f, r: r * 1.15, thr: lv.thr, auto: lv.auto, bale: baleN, title: T("ほした くさを あつめて ロールに！ ならんだ くさを なぞってね", "{干|ほ}して（{予乾|よかん}）{列|れつ}に {集|あつ}めた {草|くさ}を、ロールベーラで まるめよう！ {草|くさ}の {列|れつ}を なぞってね") },
-        (res2) => done(res1.cov, res2.bales));
+    drive({ mode: "cover", kind: "mow", f, M, title: T("ひが くれるまでに くさを かろう！", "{日|ひ}が {暮|く}れるまでに {草|くさ}を {刈|か}ろう！ むだなく {往復|おうふく}するのが コツ" + (lv.rocks ? "。{石|いし}に {注意|ちゅうい}" : "")) }, (r1) => {
+      R.mow = r1.cov;
+      drive({ mode: "bale", f, M, w: M.big ? 1 : .75, title: lv.auto ? "ならんだ くさの うえを はしって ロールに しよう！" : R_("{草|くさ}の {列|れつ}を {走|はし}って {集|あつ}め、ゲージが <b style='color:#2e7d32'>{緑|みどり}</b>に なったら「ロールを {出|だ}す」！ {小|ちい}さいと ゆるい ロールに なる") }, (r2) => { R.bale = r2.frac; doCarry(r2.bales); });
     });
   } else {
-    trace({ kind: "corn", f, r, thr: lv.thr, auto: lv.auto, bale: baleN, title: T("とうもろこしを かろう！ なぞると ロールが できるよ", "{黄熟期|おうじゅくき}の トウモロコシを {収穫|しゅうかく}！ {細|こま}かく {切|き}って その{場|ば}で ロールに なるよ") },
-      (res) => done(res.cov, res.bales));
+    drive({ mode: "cover", kind: "corn", f, M, title: T("ひが くれるまでに とうもろこしを かろう！", "{日|ひ}が {暮|く}れるまでに トウモロコシを {収穫|しゅうかく}！ {細|こま}かく {切|き}って その{場|ば}で ロールに なる" + (lv.rocks ? "。{石|いし}に {注意|ちゅうい}" : "")) }, (r) => { R.mow = r.cov; doCarry(r.bales); });
   }
 }
-function finishCut(f, cov, slowMsg) {
-  const lv = G.lv, c = f.crop, m = cur(), d = dOf(c), grass = CR[c.type].grass;
+function finishCut(f, R) {
+  const lv = G.lv, c = f.crop, m = cur(), d = dOf(c), grass = CR[c.type].grass, slowMsg = "", cov = 1;
   let q = 1; const notes = [];
   if (d < 0) { q *= .5; notes.push(R_("{早|はや}すぎ（{量|りょう}が {少|すく}ない）×0.5")); }
   else if (d >= 1) { q *= .6; notes.push(R_("{刈|か}り{遅|おく}れ（かたくて {栄養|えいよう}が {減|へ}った）×0.6")); }
-  if (lv.fert && !c.fert) { const k = lv.fert === "hard" ? .75 : .9; q *= k; notes.push(R_(`{肥料|ひりょう}{切|ぎ}れ ×${k}`)); }
+  if (lv.fert && c.fert < .95) { const k = 1 - (1 - (lv.fert === "hard" ? .75 : .9)) * (1 - c.fert); q *= k; notes.push(R_(`{肥料|ひりょう}{不足|ぶそく} ×${k.toFixed(2)}`)); }
   if (lv.rain && m === 6 && grass) { q *= .8; notes.push(R_("{梅雨|つゆ}で {乾|かわ}きにくい ×0.8")); }
-  if (cov < .995) { q *= cov; notes.push(R_(`{刈|か}り{残|のこ}し ×${cov.toFixed(2)}`)); }
+  const pc = v => Math.round(v * 100) + "%", wk = [R_("{刈|か}り{取|と}り ") + pc(R.mow)];
+  q *= R.mow;
+  if (R.bale != null) { q *= R.bale; wk.push("ロール " + pc(R.bale)); }
+  if (R.carry != null) { q *= R.carry; wk.push(R_("{運搬|うんぱん} ") + pc(R.carry)); }
+  const work = R.mow * (R.bale == null ? 1 : R.bale) * (R.carry == null ? 1 : R.carry);
   const pts = Math.round(c.y * 10 * q);
   G.score += pts; LAB.setScore(G.score); G.log.push({ type: c.type, pts });
   let after = "";
@@ -288,8 +284,8 @@ function finishCut(f, cov, slowMsg) {
     after = nr <= 8 ? T(`${nr}がつに また かれる`, `{根|ね}が {残|のこ}って また {伸|の}びる。${nr}{月|がつ}に また {刈|か}れる`) : "";
   } else { f.crop = null; after = T("はたけが あいたよ", "{畑|はたけ}が {空|あ}いた"); }
   G.busy = false; render();
-  say(`${CR[c.type].ic} +${pts}　` + (slowMsg ? slowMsg + "　" : "") + (G.kj && notes.length ? notes.join("　") + "　" : "") + after, notes.length || slowMsg ? "ng" : "ok");
-  LAB.sfx(notes.length ? "tap" : "clear");
+  say(`${CR[c.type].ic} +${pts}　［${G.kj ? wk.join("・") : "さぎょう " + pc(work)}］　` + (G.kj && notes.length ? notes.join("　") + "　" : "") + after, notes.length || work < .8 ? "ng" : "ok");
+  LAB.sfx(work >= .8 ? "clear" : "tap");
 }
 function nextMonth() {
   if (G.busy || G.over) return;
@@ -313,145 +309,176 @@ function nextMonth() {
   startMonth();
   say(notes.length ? notes.join("　") : (lv.tips && TIPS[m] ? R_(TIPS[m]) : T("こんげつは どうする？", "{今月|こんげつ}は どの {畑|はたけ}で {何|なに}を する？")), bad ? "ng" : "");
 }
-/* ---- なぞる 作業（刈る・まく・肥料・集めて ロール・トウモロコシ） ---- */
-function trace(o, cb) {
-  const [C, RW] = SZ[o.f.size], N = C * RW;
-  const ov = LAB.el(`<div class="mg"><div class="mh">${o.title}</div><div class="cw"><canvas></canvas></div>
-    <div class="mf"><span class="pb"><b></b><i style="left:${o.thr * 100}%"></i></span><span class="pt">0%</span><button class="btn orange fin" style="visibility:hidden">${T("おわる", "{終|お}わる")} ✓</button></div></div>`);
-  LAB.stage.append(ov);
-  const cw = ov.querySelector(".cw"), cv = ov.querySelector("canvas"), ctx = cv.getContext("2d"), fin = ov.querySelector(".fin");
+/* ---- トラクタを 運転する 作業（日が くれるまでの 時間制限つき。できた ぶんだけ 収量に なる） ---- */
+function drive(o, cb) {
+  const lv = G.lv, M = o.M, [C, RW] = SZ[o.f.size], res = o.mode === "cover" ? 2 : 1, GC = C * res, GR = RW * res, N = GC * GR;
+  const W = C + (o.mode === "carry" ? 3 : 0), manual = o.mode === "bale" && !lv.auto, wR = o.w || M.w;
   const mask = new Uint8Array(N), st = new Uint8Array(N);
-  for (let i = 0; i < N; i++) mask[i] = o.kind === "bale" ? (Math.floor(i / C) % 2 === 1 ? 1 : 0) : 1;
-  let total = 0; for (let i = 0; i < N; i++) total += mask[i];
-  let done = 0, acc = 0, last = null, tool = null, down = false, over = false, L = {}, raf = 0;
-  const bales = [];
-  function lay() {
-    const r = cw.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-    cv.width = r.width * dpr; cv.height = r.height * dpr; cv.style.width = r.width + "px"; cv.style.height = r.height + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cs = Math.min((r.width - 6) / C, (r.height - 6) / RW);
-    L = { cs, ox: (r.width - cs * C) / 2, oy: (r.height - cs * RW) / 2 }; draw();
-  }
-  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - L.ox) / L.cs, (e.clientY - r.top - L.oy) / L.cs]; };
-  function mark(px, py) {
-    const rr = o.r;
-    for (let y = Math.max(0, Math.floor(py - rr)); y <= Math.min(RW - 1, Math.floor(py + rr)); y++)
-      for (let x = Math.max(0, Math.floor(px - rr)); x <= Math.min(C - 1, Math.floor(px + rr)); x++) {
-        const i = y * C + x; if (!mask[i] || st[i]) continue;
-        const dx = x + .5 - px, dy = y + .5 - py;
-        if (dx * dx + dy * dy <= rr * rr) { st[i] = 1; done++; if (o.bale && ++acc >= o.bale) { acc = 0; bales.push({ x: clamp(px, .7, C - .7), y: clamp(py, .7, RW - .7) }); LAB.sfx("tick"); } }
-      }
-  }
-  function move(p) {
-    if (over) return;
-    const [x, y] = p;
-    if (last) { const d = Math.hypot(x - last[0], y - last[1]), n = Math.max(1, Math.ceil(d / .2)); for (let k = 1; k <= n; k++) mark(last[0] + (x - last[0]) * k / n, last[1] + (y - last[1]) * k / n); }
-    else mark(x, y);
-    last = [x, y]; tool = [x, y]; check();
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); });
-  }
-  function check() {
-    const p = done / total;
-    ov.querySelector(".pb b").style.width = p * 100 + "%"; ov.querySelector(".pt").textContent = Math.floor(p * 100) + "%";
-    if (done >= total) return finish();
-    if (p >= o.thr) {
-      if (o.auto) { for (let i = 0; i < N; i++) if (mask[i] && !st[i]) { st[i] = 1; done++; if (o.bale && ++acc >= o.bale) { acc = 0; bales.push({ x: clamp(i % C + .5, .7, C - .7), y: clamp(Math.floor(i / C) + .5, .7, RW - .7) }); } } finish(); }
-      else fin.style.visibility = "visible";
-    }
-  }
-  function finish() {
-    if (over) return; over = true;
-    if (o.bale && (acc >= o.bale / 2 || !bales.length)) bales.push({ x: clamp(last ? last[0] : C / 2, .7, C - .7), y: clamp(last ? last[1] : RW / 2, .7, RW - .7) });
-    draw(); LAB.sfx("ok");
-    setTimeout(() => { window.removeEventListener("resize", lay); ov.remove(); cb({ cov: done / total, bales }); }, 650);
-  }
-  fin.addEventListener("click", () => { LAB.sfx("tap"); finish(); });
-  cv.addEventListener("pointerdown", e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} down = true; last = null; move(pos(e)); });
-  cv.addEventListener("pointermove", e => { if (down) move(pos(e)); });
-  const up = () => { down = false; last = null; };
-  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-  window.addEventListener("resize", lay);
-  function cell(x, y, i) {
-    const c = L.cs, X = L.ox + x * c, Y = L.oy + y * c, on = st[i];
-    const fill = (col) => { ctx.fillStyle = col; ctx.fillRect(X, Y, c + .5, c + .5); };
-    const lines = (col, n, h) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, c * .07); ctx.beginPath(); for (let k = 0; k < n; k++) { const xx = X + c * (k + .5) / n; ctx.moveTo(xx, Y + c * .95); ctx.lineTo(xx + c * .05, Y + c * (1 - h)); } ctx.stroke(); };
-    const dots = (col, n, rr) => { ctx.fillStyle = col; for (let k = 0; k < n; k++) { const a = (i * 7 + k * 13) % 10 / 10, b = (i * 3 + k * 7) % 10 / 10; ctx.beginPath(); ctx.arc(X + c * (.15 + .7 * a), Y + c * (.15 + .7 * b), rr * c, 0, 7); ctx.fill(); } };
-    switch (o.kind) {
-      case "mow": if (!on) { fill("#7cb342"); lines("#33691e", 4, .85); } else { fill("#dce775"); dots("#9e9d24", 4, .04); } break;
-      case "bale": fill("#dce775"); dots("#9e9d24", 3, .035);
-        if (mask[i] && !on) { ctx.fillStyle = "#9ccc65"; ctx.fillRect(X, Y + c * .15, c + .5, c * .7); lines("#689f38", 5, .7); } break;
-      case "corn": if (!on) { fill("#8bc34a"); lines("#33691e", 2, .95); ctx.fillStyle = "#fbc02d"; ctx.fillRect(X + c * .3, Y + c * .35, c * .12, c * .22); ctx.fillRect(X + c * .8, Y + c * .4, c * .12, c * .22); } else { fill("#bcaaa4"); dots("#8d6e63", 3, .05); } break;
-      case "sow": fill(on ? "#795548" : "#a1887f"); ctx.strokeStyle = "#6d4c41"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X, Y + c * .5); ctx.lineTo(X + c, Y + c * .5); ctx.stroke(); if (on) dots("#aed581", 3, .06); break;
-      case "fert": fill(o.f.crop && o.f.crop.ready ? "#a5d6a7" : "#a1887f"); if (on) dots("#efebe9", 5, .06); break;
-    }
-  }
-  function draw() {
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = "#5d4037"; ctx.fillRect(L.ox - 4, L.oy - 4, L.cs * C + 8, L.cs * RW + 8);
-    for (let y = 0; y < RW; y++) for (let x = 0; x < C; x++) cell(x, y, y * C + x);
-    for (const b of bales) baleDraw(ctx, L.ox + b.x * L.cs, L.oy + b.y * L.cs, L.cs * .45);
-    if (tool) {
-      const X = L.ox + tool[0] * L.cs, Y = L.oy + tool[1] * L.cs;
-      ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.setLineDash([6, 5]); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X, Y, o.r * L.cs, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = `${L.cs * .9}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🚜", X, Y);
-    }
-  }
-  requestAnimationFrame(lay);
-}
-function baleDraw(ctx, X, Y, r) {
-  ctx.fillStyle = "#f5f5f5"; ctx.strokeStyle = "#78909c"; ctx.lineWidth = Math.max(2, r * .12);
-  ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#cfd8dc"; ctx.beginPath(); ctx.arc(X, Y, r * .45, 0, 7); ctx.fill();
-}
-/* ---- ロールを 運ぶ（ドラッグ） ---- */
-function carry(o, cb) {
-  const [C, RW] = SZ[o.f.size], W = C + 3;
-  const ov = LAB.el(`<div class="mg"><div class="mh">${T("ロールを なやに はこぼう！ ロールを ゆびで みぎへ うごかしてね", "ラップで つつんだ ロールを、{右|みぎ}の {保管場所|ほかんばしょ}へ {運|はこ}ぼう！（ドラッグ）")}</div><div class="cw"><canvas></canvas></div>
-    <div class="mf"><span class="pt"></span></div></div>`);
+  let total = 0;
+  if (o.mode === "cover") { mask.fill(1); total = N; }
+  else if (o.mode === "bale") for (let i = 0; i < N; i++) if (Math.floor(i / GC) % 2 === 1) { mask[i] = 1; total++; }
+  const baleN = o.mode === "bale" ? M.baleN : o.kind === "corn" ? 10 * res * res : 0;
+  const cbs = o.mode === "carry" ? o.bales.map(b => ({ x: b.x, y: b.y, q: b.q, q0: b.q, sz: b.sz, in: false })) : [];
+  const time = o.mode === "cover" ? Math.ceil(C * RW / 9.5 * lv.tf + 4)
+    : o.mode === "bale" ? Math.ceil((total + RW) / 5 * lv.tf * 1.2 + 3) : Math.ceil(cbs.length * (C + 3) / 5 * lv.tf + 3);
+  const ov = LAB.el(`<div class="mg"><div class="mh">${o.title}</div><div class="cw"><canvas></canvas></div>
+    <div class="mf"><span>☀️</span><span class="pb"><b style="width:100%;background:#ffb300"></b></span><span>🌙</span><span class="pt"></span>
+    ${manual ? `<button class="btn orange ej">🎞️ ${T("ロールを だす", "ロールを {出|だ}す")}</button>` : ""}</div></div>`);
   LAB.stage.append(ov);
   const cw = ov.querySelector(".cw"), cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
-  const bs = o.bales.map(b => ({ x: b.x, y: b.y, in: false })), rr = o.big ? .62 : .45;
-  let L = {}, drag = null, stored = 0, over = false;
-  window.__carry = () => ({ bs, L, C, cv: cv.getBoundingClientRect() });   // テスト用
+  const tr = { x: .8, y: RW / 2, a: 0 }, bales = [], rocks = [], crows = [];
+  let done = 0, acc = 0, g = 0, picked = 0, target = null, down = false, started = false, over = false, t = time, stun = 0, L = {}, raf = 0, lastT = 0,
+      carrying = null, stored = 0, crowT = 2.5, flashTx = "", flashT = 0, blink = 0, stallCd = 0;
+  if (o.mode === "cover" && (o.kind === "mow" || o.kind === "corn")) for (let i = 0; i < Math.min(lv.rocks || 0, Math.round(C * RW / 22)); i++) rocks.push({ x: LAB.rand(2.5, C - 1), y: LAB.rand(.8, RW - .8), cd: 0 });
+  const flash = (s) => { flashTx = s; flashT = 1.2; };
   function lay() {
     const r = cw.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     cv.width = r.width * dpr; cv.height = r.height * dpr; cv.style.width = r.width + "px"; cv.style.height = r.height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const cs = Math.min((r.width - 6) / W, (r.height - 6) / RW);
-    L = { cs, ox: (r.width - cs * W) / 2, oy: (r.height - cs * RW) / 2 }; draw();
+    L = { cs, ox: (r.width - cs * W) / 2, oy: (r.height - cs * RW) / 2 };
   }
   const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - L.ox) / L.cs, (e.clientY - r.top - L.oy) / L.cs]; };
-  function slot(k) { const per = Math.max(1, Math.floor(RW / (rr * 2.1))); return [C + .6 + rr + Math.floor(k / per) * rr * 2.1, rr + .2 + (k % per) * rr * 2.1]; }
-  function draw() {
-    const c = L.cs; ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = "#dce775"; ctx.fillRect(L.ox, L.oy, c * C, c * RW);
-    ctx.fillStyle = "#8d6e63"; ctx.fillRect(L.ox + c * (C + .3), L.oy, c * 2.7, c * RW);
-    ctx.fillStyle = "#c62828"; ctx.fillRect(L.ox + c * (C + .3), L.oy, c * 2.7, c * .35);
-    ctx.fillStyle = "#fff"; ctx.font = `900 ${c * .4}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(G.kj ? "保管場所" : "なや", L.ox + c * (C + 1.65), L.oy + c * (RW - .4));
-    for (const b of bs) if (b !== drag) baleDraw(ctx, L.ox + b.x * c, L.oy + b.y * c, rr * c);
-    if (drag) baleDraw(ctx, L.ox + drag.x * c, L.oy + drag.y * c, rr * c * 1.1);
-    ov.querySelector(".pt").innerHTML = T(`はこんだ ロール ${stored} / ${bs.length}`, `{運|はこ}んだ ロール ${stored} / ${bs.length}`) + (o.big ? R_("（{大|おお}ロールは {数|かず}が {少|すく}なくて {楽|らく}）") : "");
+  function eject(force) {
+    if (g < .3 && !force) { flash(T("まだ すくないよ", "まだ {草|くさ}が {少|すく}ない")); return; }
+    if (g <= 0) return;
+    const ok = g >= (lv.zone || .8), q = ok ? 1 : g >= .5 ? .6 : .35;
+    bales.push({ x: clamp(tr.x - Math.cos(tr.a) * 1.1, .6, C - .6), y: clamp(tr.y - Math.sin(tr.a) * 1.1, .6, RW - .6), q, sz: Math.min(1, g) });
+    flash(ok ? T("いい ロール！", "しっかり {巻|ま}けた！") : T("ゆるい ロール…", "{小|ちい}さくて ゆるい ロール…（{空気|くうき}が {入|はい}って カビやすい）"));
+    LAB.sfx(ok ? "ok" : "ng"); g = 0; stun = Math.max(stun, .45);
   }
-  cv.addEventListener("pointerdown", e => {
-    e.preventDefault(); const [x, y] = pos(e);
-    drag = bs.find(b => !b.in && Math.hypot(b.x - x, b.y - y) < rr * 1.6) || null;
-    if (drag) { try { cv.setPointerCapture(e.pointerId); } catch (z) {} LAB.sfx("tap"); }
-  });
-  cv.addEventListener("pointermove", e => { if (!drag) return; const [x, y] = pos(e); drag.x = clamp(x, rr, W - rr); drag.y = clamp(y, rr, RW - rr); draw(); });
-  const up = () => {
-    if (!drag) return;
-    if (drag.x > C + .3) { drag.in = true; [drag.x, drag.y] = slot(stored); stored++; LAB.sfx("ok"); }
-    drag = null; draw();
-    if (stored >= bs.length && !over) { over = true; setTimeout(() => { window.removeEventListener("resize", lay); ov.remove(); cb(); }, 500); }
-  };
+  function work() {
+    const px = tr.x * res, py = tr.y * res, rr = wR * res;
+    if (o.mode === "cover" || (o.mode === "bale" && g < 1)) {
+      for (let y = Math.max(0, Math.floor(py - rr)); y <= Math.min(GR - 1, Math.floor(py + rr)); y++)
+        for (let x = Math.max(0, Math.floor(px - rr)); x <= Math.min(GC - 1, Math.floor(px + rr)); x++) {
+          const i = y * GC + x; if (!mask[i] || st[i]) continue;
+          const dx = x + .5 - px, dy = y + .5 - py; if (dx * dx + dy * dy > rr * rr) continue;
+          if (o.mode === "bale") { if (g >= 1) continue; st[i] = 1; picked++; g += 1 / baleN; }
+          else { st[i] = 1; done++; if (baleN && ++acc >= baleN) { acc = 0; bales.push({ x: clamp(tr.x, .6, C - .6), y: clamp(tr.y, .6, RW - .6), q: 1, sz: 1 }); LAB.sfx("tick"); } }
+        }
+    }
+    if (o.mode === "bale" && g >= 1 - 1e-6) { if (!manual) eject(true); else if (blink <= 0) { blink = .6; LAB.sfx("tick"); flash(T("いっぱい！ ロールを だして", "いっぱい！「ロールを {出|だ}す」を おして")); } }
+    for (const r of rocks) if (r.cd <= 0 && Math.hypot(r.x - tr.x, r.y - tr.y) < .7) { r.cd = 2.5; stun = 1; LAB.sfx("ng"); flash(T("いしに あたった！", "{石|いし}に あたって {刃|は}が とまった！")); }
+    if (o.mode === "carry") {
+      if (!carrying) { const b = cbs.find(b => !b.in && Math.hypot(b.x - tr.x, b.y - tr.y) < .8); if (b) { carrying = b; LAB.sfx("tap"); } }
+      else if (tr.x > C + .4) { carrying.in = true; const k = stored++, per = Math.max(1, Math.floor(RW / 1.1)); carrying.x = C + .9 + Math.floor(k / per) * 1.05; carrying.y = .7 + (k % per) * 1.05; carrying = null; LAB.sfx("ok"); }
+      for (let i = crows.length - 1; i >= 0; i--) { const c = crows[i]; if (c.b.in || c.b === carrying || Math.hypot(c.b.x - tr.x, c.b.y - tr.y) < 1.6) { crows.splice(i, 1); } }
+    }
+  }
+  function step(dt) {
+    if (!started || over) return;
+    t -= dt; if (t <= 0) { t = 0; return finish(); }
+    blink -= dt; flashT -= dt; stallCd -= dt; for (const r of rocks) r.cd -= dt;
+    if (o.mode === "carry" && lv.crows) {
+      crowT -= dt;
+      if (crowT <= 0) { crowT = 2.2; const free = cbs.filter(b => !b.in && b !== carrying && !b.peck && !crows.some(c => c.b === b)); if (free.length) crows.push({ b: LAB.pick(free), t: 0 }); }
+      for (let i = crows.length - 1; i >= 0; i--) { const c = crows[i]; c.t += dt; if (c.t > 3.5) { c.b.q *= .5; c.b.peck = true; crows.splice(i, 1); LAB.sfx("ng"); flash(T("カラスに あなを あけられた！", "カラスが ラップに {穴|あな}を あけた！（カビの {原因|げんいん}）")); } }
+    }
+    if (stun > 0) stun -= dt;
+    else if (down && target) {
+      const dx = target[0] - tr.x, dy = target[1] - tr.y, d = Math.hypot(dx, dy);
+      if (d > .3) {
+        let diff = Math.atan2(dy, dx) - tr.a; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        const tn = clamp(diff, -M.om * dt, M.om * dt); tr.a += tn;
+        const rem = Math.abs(diff - tn), sp = M.v * (rem > 1.3 ? .12 : Math.cos(rem) * .9 + .1) * (carrying ? .85 : 1);
+        const vx = Math.cos(tr.a) * sp, vy = Math.sin(tr.a) * sp, nx = tr.x + vx * dt, ny = tr.y + vy * dt, mg = .45;
+        const hit = (nx < mg && vx < -sp * .5) || (nx > W - mg && vx > sp * .5) || (ny < mg && vy < -sp * .5) || (ny > RW - mg && vy > sp * .5);
+        if (hit && M.stall && sp > M.v * .5 && stallCd <= 0) { stallCd = 2.5; stun = .6; flash(R_("{大型機|おおがたき}は {端|はし}で {切|き}り{返|かえ}しに {時間|じかん}が かかる…")); }
+        tr.x = clamp(nx, mg, W - mg); tr.y = clamp(ny, mg, RW - mg);
+      }
+    }
+    work();
+    if (o.mode === "cover" && done >= total) return finish();
+    if (o.mode === "bale" && picked >= total && g <= 0) return finish();
+    if (o.mode === "carry" && stored >= cbs.length) return finish();
+  }
+  function finish() {
+    if (over) return; over = true;
+    let res2;
+    if (o.mode === "cover") { if (baleN && acc >= baleN * .4) bales.push({ x: clamp(tr.x, .6, C - .6), y: clamp(tr.y, .6, RW - .6), q: 1, sz: acc / baleN }); res2 = { cov: done / total, bales }; }
+    else if (o.mode === "bale") { if (g >= .5) eject(true); res2 = { frac: Math.min(1, bales.reduce((s, b) => s + b.sz * b.q, 0) / (total / baleN)), bales }; }
+    else res2 = { frac: cbs.reduce((s, b) => s + b.sz * b.q * (b.in ? 1 : .5), 0) / Math.max(.001, cbs.reduce((s, b) => s + b.sz * b.q0, 0)), left: cbs.filter(b => !b.in).length };
+    flashTx = t <= 0 ? (G.kj ? "日が くれた！" : "ひが くれた！") : (G.kj ? "作業 完了！" : "できた！"); flashT = 9; draw(); LAB.sfx(t <= 0 ? "ng" : "clear");
+    setTimeout(() => { cancelAnimationFrame(raf); window.removeEventListener("resize", lay); delete window.__mg; ov.remove(); cb(res2); }, 650);
+  }
+  function cell(x, y, i) {
+    const c = L.cs / res, X = L.ox + x * c, Y = L.oy + y * c, on = st[i];
+    const fill = (col) => { ctx.fillStyle = col; ctx.fillRect(X, Y, c + .5, c + .5); };
+    const lines = (col, n, h) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.2, c * .09); ctx.beginPath(); for (let k = 0; k < n; k++) { const xx = X + c * (k + .5) / n; ctx.moveTo(xx, Y + c * .95); ctx.lineTo(xx + c * .05, Y + c * (1 - h)); } ctx.stroke(); };
+    const dots = (col, n, rr) => { ctx.fillStyle = col; for (let k = 0; k < n; k++) { const a = (i * 7 + k * 13) % 10 / 10, b = (i * 3 + k * 7) % 10 / 10; ctx.beginPath(); ctx.arc(X + c * (.15 + .7 * a), Y + c * (.15 + .7 * b), rr * c, 0, 7); ctx.fill(); } };
+    switch (o.kind) {
+      case "mow": if (!on) { fill("#7cb342"); lines("#33691e", 2, .85); } else { fill("#dce775"); dots("#9e9d24", 1, .07); } break;
+      case "bale": fill("#dce775"); if (mask[i] && !on) { ctx.fillStyle = "#9ccc65"; ctx.fillRect(X, Y + c * .15, c + .5, c * .7); lines("#689f38", 5, .7); } break;
+      case "corn": if (!on) { fill("#8bc34a"); lines("#33691e", 1, .95); if ((x + y) % 2) { ctx.fillStyle = "#fbc02d"; ctx.fillRect(X + c * .55, Y + c * .3, c * .2, c * .4); } } else { fill("#bcaaa4"); dots("#8d6e63", 1, .08); } break;
+      case "sow": fill(on ? "#795548" : "#a1887f"); if (on) dots("#aed581", 1, .1); else if (y % 2) { ctx.fillStyle = "#8d6e63"; ctx.fillRect(X, Y + c * .4, c + .5, c * .2); } break;
+      case "fert": fill(o.f.crop && o.f.crop.type !== "corn" ? "#a5d6a7" : "#a1887f"); if (on) dots("#efebe9", 2, .09); break;
+    }
+  }
+  function bale(b, r) {
+    const X = L.ox + b.x * L.cs, Y = L.oy + b.y * L.cs;
+    ctx.fillStyle = b.q >= 1 ? "#f5f5f5" : b.peck ? "#bcaaa4" : "#e6ee9c"; ctx.strokeStyle = "#78909c"; ctx.lineWidth = Math.max(2, r * .12);
+    ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#cfd8dc"; ctx.beginPath(); ctx.arc(X, Y, r * .45, 0, 7); ctx.fill();
+    if (b.peck) { ctx.fillStyle = "#3e2723"; ctx.beginPath(); ctx.arc(X + r * .3, Y - r * .3, r * .22, 0, 7); ctx.fill(); }
+  }
+  const bR = b => (M.big ? .62 : .45) * Math.max(.6, Math.sqrt(b.sz));
+  function draw() {
+    const c = L.cs; if (!c) return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#5d4037"; ctx.fillRect(L.ox - 4, L.oy - 4, c * W + 8, c * RW + 8);
+    if (o.mode === "carry") {
+      ctx.fillStyle = "#dce775"; ctx.fillRect(L.ox, L.oy, c * C, c * RW);
+      ctx.fillStyle = "#8d6e63"; ctx.fillRect(L.ox + c * (C + .3), L.oy, c * 2.7, c * RW); ctx.fillStyle = "#c62828"; ctx.fillRect(L.ox + c * (C + .3), L.oy, c * 2.7, c * .3);
+      for (const b of cbs) if (b !== carrying) bale(b, bR(b) * c);
+      for (const cr of crows) { const X = L.ox + cr.b.x * c, Y = L.oy + cr.b.y * c - c * .45;
+        ctx.fillStyle = "#212121"; ctx.beginPath(); ctx.ellipse(X, Y, c * .3, c * .2, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(X + c * .25, Y - c * .12, c * .13, 0, 7); ctx.fill();
+        ctx.fillStyle = "#ffb300"; ctx.beginPath(); ctx.moveTo(X + c * .36, Y - c * .14); ctx.lineTo(X + c * .52, Y - c * .1); ctx.lineTo(X + c * .36, Y - c * .04); ctx.fill();
+        ctx.fillStyle = "#e53935"; ctx.fillRect(X - c * .35, Y - c * .5, c * .7 * Math.min(1, cr.t / 3.5), c * .1); }
+    } else {
+      for (let y = 0; y < GR; y++) for (let x = 0; x < GC; x++) cell(x, y, y * GC + x);
+      for (const r of rocks) { ctx.fillStyle = "#78909c"; ctx.strokeStyle = "#37474f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(L.ox + r.x * c, L.oy + r.y * c, c * .38, c * .28, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+      for (const b of bales) bale(b, bR(b) * c);
+    }
+    // トラクタ
+    const X = L.ox + tr.x * c, Y = L.oy + tr.y * c;
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(tr.a);
+    if (o.mode !== "carry") { ctx.fillStyle = o.kind === "fert" ? "rgba(255,255,255,.35)" : "#ef6c00"; ctx.fillRect(-c * .85, -wR * c, c * .28, wR * c * 2); }
+    ctx.fillStyle = "#212121"; ctx.fillRect(-c * .5, -c * .42, c * .45, c * .84); ctx.fillRect(c * .2, -c * .34, c * .28, c * .68);
+    ctx.fillStyle = stun > 0 ? "#9e9e9e" : M.big ? "#1565c0" : "#2e7d32"; ctx.fillRect(-c * .45, -c * .28, c * .95, c * .56);
+    ctx.fillStyle = "#b3e5fc"; ctx.fillRect(-c * .3, -c * .2, c * .35, c * .4);
+    ctx.restore();
+    if (carrying) { carrying.x = tr.x + Math.cos(tr.a) * .8; carrying.y = tr.y + Math.sin(tr.a) * .8; bale(carrying, bR(carrying) * c); }
+    if (o.mode === "bale") {      // ロールの 大きさ ゲージ
+      const gw = c * 1.8, gx = X - gw / 2, gy = Y - c * 1.05, z = lv.zone || .8;
+      ctx.fillStyle = "#fff"; ctx.fillRect(gx - 2, gy - 2, gw + 4, c * .3 + 4);
+      ctx.fillStyle = "#c8e6c9"; ctx.fillRect(gx + gw * z, gy, gw * (1 - z), c * .3);
+      ctx.fillStyle = g >= 1 - 1e-6 ? (blink > .3 ? "#e53935" : "#ff8a65") : g >= z ? "#43a047" : "#ffb300"; ctx.fillRect(gx, gy, gw * Math.min(1, g), c * .3);
+      ctx.strokeStyle = "#33691e"; ctx.lineWidth = 2; ctx.strokeRect(gx, gy, gw, c * .3);
+    }
+    if (!started) { ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(L.ox, L.oy + c * RW * .38, c * W, c * RW * .24);
+      ctx.fillStyle = "#fff"; ctx.font = `900 ${Math.max(14, c * .5)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(G.kj ? "画面を おさえた ほうへ トラクタが 走る。おすと スタート！" : "ゆびの ほうへ トラクタが はしるよ。タッチで スタート！", L.ox + c * W / 2, L.oy + c * RW / 2, c * W * .96); }
+    else if (flashT > 0 && flashTx) { ctx.font = `900 ${Math.max(14, c * .48)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const tw = Math.min(c * W * .96, ctx.measureText(flashTx.replace(/<[^>]+>/g, "")).width + 20), tx = flashTx.replace(/<ruby>([^<]*)<rt>[^<]*<\/rt><\/ruby>/g, "$1");
+      ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.fillRect(L.ox + c * W / 2 - tw / 2, L.oy + c * .15, tw, c * .75); ctx.fillStyle = "#b71c1c"; ctx.fillText(tx, L.ox + c * W / 2, L.oy + c * .52, c * W * .94); }
+    ov.querySelector(".pb b").style.width = (t / time * 100) + "%";
+    ov.querySelector(".pt").textContent = Math.ceil(t) + (G.kj ? "秒　" : "びょう　") + (o.mode === "cover" ? Math.floor(done / total * 100) + "%" : o.mode === "bale" ? "🎞️×" + bales.length : `${stored}/${cbs.length}`);
+  }
+  function frame(now) { const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now; step(dt); if (!over) { draw(); raf = requestAnimationFrame(frame); } }
+  const ej = ov.querySelector(".ej"); if (ej) ej.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!over) eject(false); });
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} down = true; started = true; target = pos(e); });
+  cv.addEventListener("pointermove", e => { if (down) target = pos(e); });
+  const up = () => { down = false; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   window.addEventListener("resize", lay);
-  requestAnimationFrame(lay);
+  window.__mg = { set(x, y) { target = [x, y]; down = true; started = true; }, eject: () => eject(false),
+    info: () => ({ mode: o.mode, C, RW, w: wR, x: tr.x, y: tr.y, g, manual, carrying: !!carrying, zone: lv.zone || .8, over, bales: cbs.filter(b => !b.in && b !== carrying).map(b => [b.x, b.y]), rows: o.mode === "bale" ? [...Array(RW).keys()].filter(r => r % 2 === 1) : [], left: o.mode === "bale" ? [...Array(N).keys()].filter(i => mask[i] && !st[i]).map(i => [i % GC + .5, Math.floor(i / GC) + .5]) : [] }) };
+  requestAnimationFrame(() => { lay(); raf = requestAnimationFrame(frame); });
 }
 function end() {
   G.over = true;
-  const g = G, TG = { easy: 180, normal: 220, hard: 300, super: 280 }[g.level], r = g.score / TG;
+  const g = G, TG = { easy: 180, normal: 220, hard: 230, super: 200 }[g.level], r = g.score / TG;
   const stars = r >= .85 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
   const sum = k => g.log.filter(x => x.type === k).reduce((s, x) => s + x.pts, 0);
   const detail = ["ir", "og", "corn"].filter(k => sum(k)).map(k => `${CR[k].ic} ${T(CR[k].e, CR[k].n)} ${sum(k)}`).join("　") || T("なにも とれなかった", "{収穫|しゅうかく}なし");
@@ -460,8 +487,8 @@ function end() {
 }
 LAB.init({
   id: "makiba", title: "まきばの かりとり めいじん", lab: "", icon: "🌾", color: "#558b2f",
-  how: ["{牛|うし}の えさに なる {草|くさ}や トウモロコシを {育|そだ}てよう。1か{月|げつ}ずつ すすむよ（{時間|じかん}{制限|せいげん}なし）",
-        "{種|たね}まき・{肥料|ひりょう}・{刈|か}り{取|と}り・ロールづくりは、<b>{指|ゆび}で {畑|はたけ}を なぞって</b> やるよ。ロールは ドラッグで {運|はこ}ぼう",
+  how: ["{牛|うし}の えさに なる {草|くさ}や トウモロコシを {育|そだ}てよう。{計画|けいかく}は じっくり、{作業|さぎょう}は {時間|じかん}との {勝負|しょうぶ}！",
+        "{作業|さぎょう}は <b>トラクタの {運転|うんてん}</b>。{画面|がめん}を おさえた ほうへ {走|はし}るよ。<b>{日|ひ}が {暮|く}れるまで</b>に できた ぶんだけ {収穫|しゅうかく}に なる",
         "{作物|さくもつ}ごとに まきどき・{刈|か}りどきが ちがう。{同|おな}じ {月|つき}に {作業|さぎょう}が {重|かさ}なると {手|て}が {回|まわ}らないので、{組|く}み{合|あ}わせを {考|かんが}えよう"].map(R_),
   tips: ["イタリアンライグラスを {刈|か}った {後|あと}に トウモロコシを まくと、1つの {畑|はたけ}で 1{年|ねん}に 2{回|かい} {収穫|しゅうかく}できる（{二毛作|にもうさく}）。",
          "{飼料用|しりょうよう}トウモロコシは {実|み}も {茎|くき}も {葉|は}も まるごと {発酵|はっこう}させる「{粗飼料|そしりょう}」。{栄養|えいよう}が {多|おお}く、{育|そだ}つのに 3〜4か{月|げつ}かかるよ。",
