@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="googlebot" content="noindex,nofollow">
+<title>ちくさん ゲーム｜とちぎの牧場づくり</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="labs_common.css">
+<style>
+  body{overflow:auto}
+  header.top{background:#6d4c41;color:#fff;text-align:center;padding:calc(var(--u)*1.6) calc(var(--u)*2)}
+  header.top h1{margin:0;font-size:calc(var(--u)*4.4);line-height:1.5}
+  header.top p{margin:.3em 0 0;font-size:calc(var(--u)*2.1);font-weight:700;opacity:.95}
+  #grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--u)*34)),1fr));width:100%;max-width:calc(var(--u)*170);margin:0 auto;
+    gap:calc(var(--u)*1.8);padding:calc(var(--u)*2.2);align-content:start;justify-content:center}
+  /* 研究室ごとのメニュー：大きなカードを まん中に */
+  body.one #grid{align-content:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--u)*44)),calc(var(--u)*62)))}
+  body.one a.game{min-height:calc(var(--u)*24)} body.one a.game .ic{font-size:calc(var(--u)*11)}
+  body.one a.game .nm{font-size:calc(var(--u)*3.6)} body.one a.game .ds{font-size:calc(var(--u)*2.3)}
+  a.game{display:flex;align-items:center;gap:calc(var(--u)*1.6);text-decoration:none;color:var(--ink);background:#fff;
+    border:4px solid var(--c);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.5) calc(var(--u)*1.8);min-height:calc(var(--u)*15);
+    box-shadow:0 .3em 0 rgba(0,0,0,.14);transition:transform .06s}
+  a.game:active{transform:translateY(.2em);box-shadow:0 .08em 0 rgba(0,0,0,.14)}
+  a.game .ic{font-size:calc(var(--u)*7.5);line-height:1;flex:0 0 auto}
+  a.game .lab{display:inline-block;background:var(--c);color:#fff;border-radius:99px;padding:.12em .9em;font-weight:900;font-size:calc(var(--u)*1.75)}
+  a.game .nm{font-weight:900;font-size:calc(var(--u)*2.9);line-height:1.25;margin:.2em 0 .1em}
+  a.game .ds{font-size:calc(var(--u)*1.9);font-weight:700;color:#5d4037;line-height:1.4}
+  a.game .best{font-size:calc(var(--u)*1.6);color:#888;font-weight:700}
+  footer{text-align:center;font-size:calc(var(--u)*1.6);color:#8d6e63;padding:0 0 calc(var(--u)*1.5)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🐄 ちくさん ゲーム 🐖</h1>
+  <p><ruby>遊<rt>あそ</rt></ruby>びたい ゲームを タッチしてね</p>
+  <p id="farmback"><a href="index.html" style="display:inline-block;background:#fff;color:#6d4c41;border-radius:99px;padding:.25em 1.1em;text-decoration:none;font-weight:900">🏠 <ruby>牧場<rt>ぼくじょう</rt></ruby>に もどる</a> <span id="todaypt" style="font-weight:900"></span></p>
+</header>
+<div id="grid"></div>
+<footer><ruby>牛<rt>うし</rt></ruby>・<ruby>豚<rt>ぶた</rt></ruby>・<ruby>牧草<rt>ぼくそう</rt></ruby>・<ruby>堆肥<rt>たいひ</rt></ruby>の しごとを ゲームで たいけん しよう</footer>
+<script src="chikusan_art.js"></script>
+<script>
+"use strict";
+const ic = (svg) => `<span style="display:inline-block;width:1.5em;height:1em;vertical-align:-0.1em">${svg}</span>`;
+const GAMES = [
+  { id:"ushi",   file:"game_ushi.html",   ic:ic(ART.cow({kind:"holstein",hot:true})), c:"#0288d1", nm:"うしを あつさから まもれ！", ds:"<ruby>天気<rt>てんき</rt></ruby>に <ruby>合<rt>あ</rt></ruby>う あつさ たいさくを えらぼう" },
+  { id:"cheese", file:"game_cheese.html", ic:"🧀", c:"#f9a825", nm:"チーズ こうぼう", ds:"<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>から チーズを <ruby>作<rt>つく</rt></ruby>ろう" },
+  { id:"wagyu",  file:"game_wagyu.html",  ic:ic(ART.cow({kind:"wagyu"})), c:"#6d4c41", nm:"わぎゅう そだて めいじん", ds:"お<ruby>父<rt>とう</rt></ruby>さん<ruby>牛<rt>うし</rt></ruby>を えらんで <ruby>育<rt>そだ</rt></ruby>てよう" },
+  { id:"buta",   file:"game_buta.html",   ic:ic(ART.pig({kind:"lw"})), c:"#e57373", nm:"ぶたさん けんこう パトロール", ds:"<ruby>具合<rt>ぐあい</rt></ruby>の わるい <ruby>豚<rt>ぶた</rt></ruby>を <ruby>見<rt>み</rt></ruby>つけよう" },
+  { id:"makiba", file:"game_makiba.html", ic:"🌾", c:"#558b2f", nm:"まきばの かりとり めいじん", ds:"<ruby>天気<rt>てんき</rt></ruby>を <ruby>見<rt>み</rt></ruby>て <ruby>牛<rt>うし</rt></ruby>の ごはんを かりとろう" },
+  { id:"taihi",  file:"game_taihi.html",  ic:"♨️", c:"#795548", nm:"たいひ こうじょう", ds:"ふんを まぜて <ruby>畑<rt>はたけ</rt></ruby>の えいように" },
+  { id:"houboku", file:"game_houboku.html", ic:"🛸", c:"#33691e", nm:"ほうぼく うしおい", ds:"<ruby>牛<rt>うし</rt></ruby>を おいかけて おうちへ かえそう" },
+  { id:"pairs",  file:"game_pairs.html",  ic:"🃏", c:"#2e7d32", nm:"うし・ぶた しんけいすいじゃく", ds:"<ruby>牛<rt>うし</rt></ruby>や <ruby>豚<rt>ぶた</rt></ruby>の なかまの ペアを <ruby>探<rt>さが</rt></ruby>そう" }
+];
+const grid = document.getElementById("grid");
+// ?only=ushi,buta のように指定すると、そのゲームだけを出す（ブースごとの端末用）
+const only = (new URLSearchParams(location.search).get("only") || "").split(",").filter(Boolean);
+const list = GAMES.filter(g => !only.length || only.includes(g.id));
+if (only.length && list.length) { document.body.classList.add("one"); const fb = document.getElementById("farmback"); if (fb) fb.remove(); }
+for (const g of list) {
+  let best = 0; try { best = Number(localStorage.getItem("labs_best_" + g.id) || 0); } catch (e) {}
+  const a = document.createElement("a");
+  a.className = "game"; a.href = g.file + "?from=menu"; a.style.setProperty("--c", g.c);
+  a.innerHTML = `<div class="ic">${g.ic}</div><div>
+    <div class="nm">${g.nm}</div><div class="ds">${g.ds}</div>${best ? `<div class="best"><ruby>最高<rt>さいこう</rt></ruby> ${best} <ruby>点<rt>てん</rt></ruby></div>` : ""}</div>`;
+  grid.append(a);
+}
+</script>
+<script>
+// iPhone/iPad の拡大（ピンチ・ダブルタップ）をふせぐ
+(function(){const stop=e=>e.preventDefault();["gesturestart","gesturechange","gestureend","dblclick"].forEach(t=>document.addEventListener(t,stop,{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});})();
+</script>
+</body>
+</html>

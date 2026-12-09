@@ -71,7 +71,7 @@ const LAB = (() => {
   // どこから来たか：?from=menu（統合メニュー）／?from=lab-fruit（研究室ごとのメニュー）／なし（単独で開いた）
   const FROM = (() => { try { return new URLSearchParams(location.search).get("from") || ""; } catch (e) { return ""; } })();
   const fromMenu = FROM === "menu";
-  function menuUrl() { return "index.html"; }
+  function menuUrl() { return "games.html" + (location.search.indexOf("only=") >= 0 ? location.search : ""); }
   // 統合メニューから来たときだけメニューへ。単独で開いたときは、このゲームの さいしょの がめん へ
   function goMenu() { if (fromMenu) location.href = menuUrl(); else showTitle(); }
 
@@ -254,7 +254,10 @@ const LAB = (() => {
   // 結果画面。stars は 0〜3。message は ほめことば。tips を省くと init の tips から 2 つ選ぶ
   function finish(r) {
     stopTimer(); clearOverlays(); if (timeEl) timeEl.style.display = "none";
-    const score = Math.max(0, Math.round(r.score || 0)); setScore(score); saveBest(score);
+    const score = Math.max(0, Math.round(r.score || 0)); setScore(score);
+    /* とちぎの牧場づくり：得点を牧場のポイントにするため、結果をためておく */
+    try { const q = JSON.parse(localStorage.getItem("bokujo.q") || "[]"); q.push({ g: opt.id, s: score, b: best(), st: r.stars == null ? 0 : r.stars, t: Date.now() }); localStorage.setItem("bokujo.q", JSON.stringify(q.slice(-40))); } catch (e) {}
+    saveBest(score);
     const stars = Math.max(0, Math.min(3, r.stars == null ? 0 : r.stars));
     const tips = (r.tips || shuffle(opt.tips || []).slice(0, 2));
     sfx("clear");
