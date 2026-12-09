@@ -37,6 +37,7 @@ const GAMES = [
   { id: 'houboku', file: 'game_houboku.html', ic: '🛸', c: '#33691e', nm: 'ほうぼく うしおい', ds: '牛を おいかけて おうちへ かえそう' },
   { id: 'pairs', file: 'game_pairs.html', ic: '🃏', c: '#2e7d32', nm: 'うし・ぶた しんけいすいじゃく', ds: '牛や 豚の なかまの ペアを 探そう' }
 ];
+const kpic = (key, emoji, size = 96) => { const it = D.assets && D.assets.items[key]; return it && it.ready ? `<img src="${BASE}img/a/${key}.png" alt="" style="width:${size}px;height:${size}px;object-fit:contain">` : `<span style="font-size:${Math.round(size * .6)}px">${emoji}</span>`; };
 const ptsToday = () => (S.kids.pts[today()] || 0);
 /* 得点 → ポイント。じぶんの最高点とくらべて決める（どのゲームでも同じくらいかせげる） */
 function gameLp(e) {
@@ -62,7 +63,7 @@ function takeQueue() {
 function viewGames() {
   const n = ptsToday();
   V().innerHTML = `<a class="back" href="#farm">← 牧場へ</a><h2>🎮 ゲームでポイントをかせぐ</h2>
-  <div class="card small">ゲームの得点が、牧場のポイント（LP）になります。1回で最大${GAME_MAX}ポイント、<b>1日${DAY_CAP}ポイントまで</b>。じぶんの最高点に近いほど たくさん もらえます。
+  <div class="card small"><div style="float:right;margin:-4px 0 0 8px">${kpic('kids-gamepad', '🎮', 84)}</div>ゲームの得点が、牧場のポイント（LP）になります。1回で最大${GAME_MAX}ポイント、<b>1日${DAY_CAP}ポイントまで</b>。じぶんの最高点に近いほど たくさん もらえます。
   <div class="kbar"><i style="width:${Math.min(100, n / DAY_CAP * 100)}%"></i></div>今日：<b>${n} / ${DAY_CAP}</b>ポイント${n >= DAY_CAP ? '（今日は いっぱい。また明日！）' : ''}</div>
   ${GAMES.map(g => { let best = 0; try { best = Number(localStorage.getItem('labs_best_' + g.id) || 0); } catch (e) {} return `<a class="kgame" href="${g.file}?from=menu" style="--c:${g.c}"><div class="ic">${g.ic}</div><div><b>${g.nm}</b><span>${g.ds}${best ? `　最高 ${best}点` : ''}</span></div></a>`; }).join('')}`;
 }
@@ -88,7 +89,7 @@ function viewRoulette() {
   const order = shuffle(seg);
   const grad = order.map((_, i) => `${COLORS[i]} ${i * 45}deg ${(i + 1) * 45}deg`).join(',');
   V().innerHTML = `<a class="back" href="#farm">← 牧場へ</a><h2>🎡 1日1回のルーレット</h2>
-  <div class="card small">毎日1回、お世話に役立つものが当たります。<b>つづけて来ると、ちょっといいもの</b>が入ります（3日・7日）。
+  <div class="card small"><div style="float:right;margin:-4px 0 0 8px">${kpic('kids-stamp', '📅', 76)}</div>毎日1回、お世話に役立つものが当たります。<b>つづけて来ると、ちょっといいもの</b>が入ります（3日・7日）。
   <div class="stamps">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= Math.min(7, next) ? 'on' : ''}">${i === 3 ? '🎁' : i === 7 ? '👑' : i <= Math.min(7, next) ? '🐄' : ''}</i>`).join('')}</div>
   <div style="text-align:center">つづけて <b>${next}日目</b>${tier === 2 ? '（とてもいいものが入っています）' : tier === 1 ? '（いいものが入っています）' : ''}</div></div>
   <div class="wheelwrap"><div class="wpin">🔻</div><div class="wheel" id="wh" style="background:conic-gradient(${grad})">${order.map((p, i) => { const th = (i * 45 + 22.5) * Math.PI / 180; return `<span style="left:${50 + 34 * Math.sin(th)}%;top:${50 - 34 * Math.cos(th)}%;transform:translate(-50%,-50%) rotate(${i * 45 + 22.5}deg)">${p.e}</span>`; }).join('')}</div><div class="whub">🐄</div></div>
@@ -105,7 +106,7 @@ function viewRoulette() {
     if (p.k === 'lp') FARM.grant(p.n, {}); else FARM.grant(0, { [p.id]: 1 });
     save();
     $('wh').style.transform = `rotate(${360 * 5 - (idx * 45 + 22.5)}deg)`;
-    setTimeout(() => { $('rz').innerHTML = `<div class="prize"><big>${p.e}</big>${esc(pLabel(p))} が 当たりました！</div><a class="btn pri block" href="#farm">牧場へもどる</a>`; ruby(V()); header(); }, 4400);
+    setTimeout(() => { $('rz').innerHTML = `<div class="prize">${kpic('kids-prize', '🎁', 110)}<big>${p.e}</big>${esc(pLabel(p))} が 当たりました！</div><a class="btn pri block" href="#farm">牧場へもどる</a>`; ruby(V()); header(); }, 4400);
   };
 }
 
@@ -139,7 +140,17 @@ function ruby(root) {
 
 /* ---------- 画面の切りかえ ---------- */
 function header() { const f = S.farm; const e = $('kpt'); if (e && f) e.textContent = `💰 ${Math.round(f.lp)}LP`; }
+function welcome() {
+  V().innerHTML = `<div class="card" style="text-align:center">${kpic('kids-title', '🐄', 220)}<h2 style="margin:6px 0">とちぎの牧場づくり</h2>
+  <p>子牛の「はな」を育てて、じぶんの牧場を大きくしよう。</p></div>
+  <div class="card"><b>あそびかた</b>
+  <p>① 🧺 <b>毎日のお世話</b>で、牛を元気に育てる</p><p>② 🎮 <b>ゲーム</b>で、ポイント（LP）をかせぐ</p><p>③ 🏗️ ポイントで<b>設備</b>を買って、牧場を大きくする</p><p>④ 🤝 <b>ともだちの牧場</b>と提携して、牛を預けたり、ゆずったりできる</p>
+  <p class="small muted">お世話を長く休むと、牛が病気になります。行けない日がつづくときは、設定の「おやすみ届」を出しましょう。</p></div>
+  <button class="btn pri block big-btn" id="go">はじめる</button>`;
+  $('go').onclick = () => { S.kids.welcomed = 1; save(); route(); };
+}
 function route() {
+  if (!S.kids.welcomed) return welcome();
   const h = (location.hash || '#farm').slice(1).split('/');
   if (h[0] !== 'farm') { location.hash = '#farm'; return; }
   takeQueue();

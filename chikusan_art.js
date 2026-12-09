@@ -15,7 +15,19 @@ const ART = (() => {
     f1:       { body: "#3b2c25", spot: null, head: "#3b2c25", nose: "#5a463e", udder: false },
     calf:     { body: "#fbfbf8", spot: "#1f1f1f", head: "#fbfbf8", nose: "#f4b6b6", udder: false }
   };
+  /* 牛の絵は「とちぎの牧場づくり」と同じ絵（img/cow/）を使う。右が頭になるよう、左向きの絵は反転する。
+     o.hot は汗のしるし、o.fat は横幅で表す。絵が読めない環境では cowDraw（線画）を使える */
+  const COW_IMG = { holstein: ["cow-milker-walk", false], hot: ["cow-milker-low", true], wagyu: ["wagyu-cow", true], f1: ["wagyu-cow", true], jersey: ["jersey", false], calf: ["calf-b", false] };
   function cow(o = {}) {
+    const kind = o.kind || "holstein";
+    const [file, flip] = (o.hot && kind === "holstein") ? COW_IMG.hot : (COW_IMG[kind] || COW_IMG.holstein);
+    const sx = o.fat == null ? 1 : 0.88 + Math.max(0, Math.min(1, o.fat)) * 0.3;
+    const tf = `translate(100 0) scale(${(flip ? -1 : 1) * sx} 1) translate(-100 0)`;
+    const tint = kind === "f1" ? ` style="filter:sepia(.5) saturate(1.6) brightness(1.25)"` : "";
+    const hot = o.hot ? `<text x="162" y="30" font-size="24">💦</text><text x="20" y="26" font-size="20">☀️</text>` : "";
+    return `<svg viewBox="0 0 200 122" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><image href="img/cow/${file}.png" x="22" y="-18" width="156" height="156" transform="${tf}"${tint}/>${hot}</svg>`;
+  }
+  function cowDraw(o = {}) {
     const k = COW[o.kind || "holstein"], fat = o.fat == null ? 0.4 : o.fat, cid = id("cw");
     const bw = 62 + fat * 10, bh = 28 + fat * 9;       // 胴の 半径
     const cx = 92, cy = 70;
